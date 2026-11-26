@@ -11,11 +11,11 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated review candidate: **VM-0.8.2.1 — Terrain Relevance & Movement
-  Refinement** on `experiment/vm-0.8.2.1-terrain-movement`.
-- Preserved parent: VM-0.8.2 at `e0d45b96cbf30010d1fa4f8dcd0f00f8874da786`.
-- Candidate report: `docs/vm0821-terrain-movement.md`.
-- Candidate build: `builds/VM-0.8.2.1-TERRAIN-MOVEMENT-REVIEW/index.html`.
+- Isolated review candidate: **VM-0.8.3 — Encounter Flow & Arcade Pacing**
+  on `experiment/vm-0.8.3-encounter-flow`.
+- Preserved parent: VM-0.8.2.1 at `89b000820471c0ce4263a85e115f7e5a303dde15`.
+- Candidate report: `docs/vm083-encounter-flow.md`.
+- Candidate build: `builds/VM-0.8.3-ENCOUNTER-FLOW-REVIEW/index.html`.
 - Product direction: the conveyor game is primary. Standard remains an
   approachable 60-second shift; Overload is a separate veteran/mastery mode.
 
@@ -100,6 +100,9 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
+- Founder and Startup Lab: additional traversal did not make challenges flow
+  into each other. Single protects terrain decisions; full Double can bypass
+  them. No further movement retune was approved.
 - Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
   enabled apparent chute camping, and the one opening did not sustain
   traversal decisions.
@@ -122,6 +125,8 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Current Hypotheses
 
+- Connected hazard/terrain/Refund sequences may make planning and execution
+  more satisfying than reducing the downtime between independent events.
 - Recurring optional routes may make terrain relevant; Double 65 may add
   recovery without bypassing the same routes as Double 100.
 - Optional vertical Refund routes may give the existing jump and landed cans
@@ -146,7 +151,17 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.2.1 Decision and Candidate Result
+## VM-0.8.3 Decision and Candidate Result
+
+- **Decision:** Freeze production movement, hazards and presentation. Compare
+  Current Natural, Faster cadence and Connected in 30-second record-disabled
+  runs, holding jump configuration constant in each comparison.
+- **Result:** B/C delivered 9 drops, 9 sweeps and 18 Refunds each in one
+  stationary reference probe. Longest quiet gap shortened from 1.33 to
+  0.82 seconds. An elevated Single pickup from the landed can was verified.
+  Live delivery, fairness and founder preference are unverified.
+
+## Preserved VM-0.8.2.1 Result
 
 - **Decision:** Remove the unintended right-wall perch while retaining the
   x760 control band. Keep all three movement settings experimental.
@@ -226,7 +241,7 @@ slowdown; characters/cosmetics; progression/economy; global leaderboards;
 daily challenges; ads/IAP/Steam integration; monetization; Prototype A machine
 jam; additional modes; and broader presentation polish. Double Jump is an
 isolated experiment, not an adopted movement feature. None is authorized
-beyond the VM-0.8.2.1 founder comparison.
+beyond the VM-0.8.3 founder comparison.
 
 ## Current Work / Codex Artifacts
 
@@ -255,7 +270,7 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Run the perch retest and the recurring condition comparison in
-`docs/vm0821-terrain-movement.md`; return to Startup Lab with observed choices,
-recoveries, unfairness and retries.
+Run the same-movement A/B/C protocol in `docs/vm083-encounter-flow.md`;
+return to Startup Lab with examples of linked maneuvers, abandoned routes,
+fairness concerns and voluntary retries.
 Do not adopt Double Jump, merge, upload, retune or add systems before review.

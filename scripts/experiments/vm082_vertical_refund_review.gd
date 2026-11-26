@@ -2,6 +2,7 @@ extends Control
 
 const SESSION := preload("res://scenes/presentation/standard_session.tscn")
 const PRODUCT := preload("res://scenes/hazards/conveyor_product.tscn")
+const FLOW := preload("res://scripts/experiments/vm083_encounter_flow.gd")
 const CONDITION_NAMES := ["A  NATURAL / SINGLE", "B  NATURAL / DOUBLE",
 	"C  AUTHORED / SINGLE", "D  AUTHORED / DOUBLE"]
 const CAN_X := 728.0
@@ -15,6 +16,7 @@ const WAVE_INTERVAL := 4.7
 const WAVE_LIFETIME := 3.5
 
 @export var recurring_review := false
+@export var encounter_review := false
 
 var condition := 0
 var session: StandardSession
@@ -29,9 +31,12 @@ var cleared_waves := 0
 var can_landings := 0
 var _wave_coins: Array[ConveyorCollectible] = []
 var _wave_pickups := 0
+var movement := 0
+var flow
 
 
 func _ready() -> void:
+	encounter_review = encounter_review or OS.has_feature("vm083_review")
 	recurring_review = recurring_review or OS.has_feature("vm0821_review")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	session = SESSION.instantiate() as StandardSession
@@ -43,7 +48,11 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode >= KEY_1 and event.keycode <= (KEY_6 if recurring_review else KEY_4):
+	if encounter_review and event.keycode == KEY_J:
+		get_viewport().set_input_as_handled()
+		movement = (movement + 1) % 3
+		select_condition(condition)
+	elif event.keycode >= KEY_1 and event.keycode <= (KEY_3 if encounter_review else (KEY_6 if recurring_review else KEY_4)):
 		get_viewport().set_input_as_handled()
 		select_condition(event.keycode - KEY_1)
 	elif event.is_action_pressed("restart"):
@@ -52,10 +61,13 @@ func _input(event: InputEvent) -> void:
 
 
 func select_condition(index: int) -> void:
-	condition = clampi(index, 0, 5 if recurring_review else 3)
+	condition = clampi(index, 0, 2 if encounter_review else (5 if recurring_review else 3))
 	session._release_gameplay_actions()
 	session.experimental_additional_air_jumps = int(condition % 3 != 0) if recurring_review else condition % 2
 	session.experimental_airborne_jump_multiplier = 0.65 if recurring_review and condition % 3 == 2 else 1.0
+	if encounter_review:
+		session.experimental_additional_air_jumps = int(movement != 0)
+		session.experimental_airborne_jump_multiplier = 0.65 if movement == 1 else 1.0
 	session.start_standard_game()
 	_install_fixture()
 
@@ -73,7 +85,10 @@ func _install_fixture() -> void:
 	_wave_coins.clear()
 	# Same opening support and scheduler seeds in all conditions.
 	_spawn_support(CAN_X)
-	if recurring_review:
+	if encounter_review:
+		flow = FLOW.new(self, conveyor)
+		conveyor.conveyor_product_landed.connect(flow.landed)
+	elif recurring_review:
 		conveyor.player.landed.connect(_count_can_landing)
 		if condition >= 3:
 			director.set_process(false)
@@ -198,15 +213,23 @@ func _count_can_landing() -> void:
 
 
 func _process(_delta: float) -> void:
-	if session == null or session.state != StandardSession.State.GAME:
+	if session == null:
+		return
+	if encounter_review and session.state == StandardSession.State.RESULTS and not is_instance_valid(_label):
+		_label = session._add_pixel_label(session._ui, "", Vector2(62, 632), "small", 1, StandardSession.CREAM)
+		_update_label()
+	if session.state != StandardSession.State.GAME or get_tree().paused:
 		return
 	# Also cover the existing UI's Retry button.
 	if session.game != _configured_run:
 		_install_fixture()
-	if recurring_review and condition >= 3:
-		_try_wave(session.game.conveyor)
-	if condition >= (3 if recurring_review else 2):
-		director._update_active_coin_speeds()
+	if encounter_review:
+		flow.tick()
+	else:
+		if recurring_review and condition >= 3:
+			_try_wave(session.game.conveyor)
+		if condition >= (3 if recurring_review else 2):
+			director._update_active_coin_speeds()
 	_update_label()
 
 
@@ -215,7 +238,19 @@ func _update_label() -> void:
 		return
 	var conveyor := session.game.conveyor
 	var line: String
-	if recurring_review:
+	if encounter_review:
+		var summary := "T %.1f  REF %d  QUIET %.1f / MAX %.1f" % [
+			conveyor.survival_time, director.score, flow.quiet_seconds, flow.longest_quiet,
+		]
+		if condition != 0:
+			summary += "  DROP %d SWEEP %d  ROUTES %d/%d" % [
+				flow.drops, flow.sweeps, flow.cores_taken, flow.offered / 2,
+			]
+		line = "1-3 SELECT J JUMP MODE R RETRY RECORDS OFF   %s / %s   %s" % [
+			["A CURRENT", "B FASTER", "C CONNECTED"][condition],
+			["SINGLE", "DOUBLE 65", "DOUBLE 100"][movement], summary,
+		]
+	elif recurring_review:
 		line = "1-6 SELECT  R RETRY  RECORDS OFF   %s / %s   REFUNDS %d  TIME %.1f  AIR %d  CAN %d  ROUTES %d/%d" % [
 			"NATURAL" if condition < 3 else ("AUTHORED " + wave_kind),
 			MOVEMENT_NAMES[condition % 3], director.score, conveyor.survival_time,
