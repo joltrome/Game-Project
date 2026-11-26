@@ -27,6 +27,7 @@ var _air_jumps_remaining: int = 0
 var _last_jump_was_airborne: bool = false
 var accepted_jump_count: int = 0
 var accepted_airborne_jump_count: int = 0
+var right_boundary_x := INF
 
 
 func _physics_process(delta: float) -> void:
@@ -35,6 +36,9 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	var accepted_jump := _try_to_jump()
 	move_and_slide()
+	if position.x > right_boundary_x:
+		position.x = right_boundary_x
+		velocity.x = minf(velocity.x, 0.0)
 	var grounded := is_on_floor()
 	if accepted_jump:
 		jump_accepted.emit()

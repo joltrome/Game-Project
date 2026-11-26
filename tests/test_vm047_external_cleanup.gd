@@ -32,19 +32,17 @@ func _test_visual_cleanup_and_ascii_controls() -> void:
 	var conveyor := (load(CONVEYOR_SCENE_PATH) as PackedScene).instantiate() as ConveyorPrototype
 	root.add_child(conveyor)
 	await physics_frame
+	# SceneTree emits physics_frame before the conveyor applies its first bound.
+	await physics_frame
 	_check(
 		conveyor.get_node_or_null("ControlBand/LeftMarker") == null
 		and conveyor.get_node_or_null("ControlBand/RightWall/Visual") == null,
 		"Nonfunctional orange side-pillar visuals are absent"
 	)
-	var right_wall := conveyor.get_node_or_null("ControlBand/RightWall") as StaticBody2D
-	var right_shape := conveyor.get_node_or_null("ControlBand/RightWall/CollisionShape2D") as CollisionShape2D
 	_check(
-		right_wall != null
-		and right_shape != null
-		and right_shape.shape is RectangleShape2D
-		and (right_shape.shape as RectangleShape2D).size == Vector2(16.0, 208.0),
-		"Right control-band collision remains unchanged after visual removal"
+		conveyor.get_node_or_null("ControlBand/RightWall") == null
+		and conveyor.player.right_boundary_x == conveyor.control_band_right,
+		"Right control-band limit remains active without a perch collider"
 	)
 	var background := conveyor.get_node("Background") as Polygon2D
 	_check(

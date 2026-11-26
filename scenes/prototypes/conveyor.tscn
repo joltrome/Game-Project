@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/conveyor.gd" id="1_conveyor"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -7,9 +7,6 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(896, 48)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_band_wall"]
-size = Vector2(16, 208)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_death"]
 bg_color = Color(0.12, 0.135, 0.16, 0.94)
@@ -171,12 +168,6 @@ color = Color(0.055, 0.065, 0.078, 1)
 visible = false
 polygon = PackedVector2Array(-28, -28, -18, -28, -18, 28, -28, 28)
 color = Color(1, 0.48, 0.16, 1)
-
-[node name="RightWall" type="StaticBody2D" parent="ControlBand"]
-position = Vector2(784, 480)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ControlBand/RightWall"]
-shape = SubResource("RectangleShape2D_band_wall")
 
 [node name="SourceRack" type="Node2D" parent="."]
 

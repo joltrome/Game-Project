@@ -33,6 +33,7 @@ run/main_scene.vm0811_review="res://scenes/tests/vm081_overload_review.tscn"
 run/main_scene.vm0812_review="res://scenes/tests/vm081_overload_review.tscn"
 run/main_scene.vm0813_review="res://scenes/tests/vm081_overload_review.tscn"
 run/main_scene.vm082_review="res://scenes/tests/vm082_vertical_refund_review.tscn"
+run/main_scene.vm0821_review="res://scenes/tests/vm082_vertical_refund_review.tscn"
 config/features=PackedStringArray("4.7")
 
 [autoload]

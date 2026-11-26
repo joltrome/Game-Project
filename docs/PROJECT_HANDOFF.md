@@ -11,11 +11,11 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated review candidate: **VM-0.8.2 — Vertical Traversal & Refund Route
-  Experiment** on `experiment/vm-0.8.2-vertical-refund-routes`.
-- Preserved parent: VM-0.8.1.3 at `27e7c9b5b30cb20b2edbe4f4d38c8ce50c4eb07c`.
-- Candidate report: `docs/vm082-vertical-refund-routes.md`.
-- Candidate build: `builds/VM-0.8.2-VERTICAL-REFUND-REVIEW/index.html`.
+- Isolated review candidate: **VM-0.8.2.1 — Terrain Relevance & Movement
+  Refinement** on `experiment/vm-0.8.2.1-terrain-movement`.
+- Preserved parent: VM-0.8.2 at `e0d45b96cbf30010d1fa4f8dcd0f00f8874da786`.
+- Candidate report: `docs/vm0821-terrain-movement.md`.
+- Candidate build: `builds/VM-0.8.2.1-TERRAIN-MOVEMENT-REVIEW/index.html`.
 - Product direction: the conveyor game is primary. Standard remains an
   approachable 60-second shift; Overload is a separate veteran/mastery mode.
 
@@ -100,6 +100,9 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
+- Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
+  enabled apparent chute camping, and the one opening did not sustain
+  traversal decisions.
 - 2026-11-26 founder review: Double Jump felt more dynamic but somewhat
   floaty; nearly everything it enabled was already possible with Single Jump,
   and play still felt repetitive. No permanent movement decision was made.
@@ -119,6 +122,8 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Current Hypotheses
 
+- Recurring optional routes may make terrain relevant; Double 65 may add
+  recovery without bypassing the same routes as Double 100.
 - Optional vertical Refund routes may give the existing jump and landed cans
   meaning. Compare Single and Double on the same authored opening before
   attributing any improvement to the extra jump.
@@ -141,7 +146,18 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.2 Decision and Candidate Result
+## VM-0.8.2.1 Decision and Candidate Result
+
+- **Decision:** Remove the unintended right-wall perch while retaining the
+  x760 control band. Keep all three movement settings experimental.
+- **Implementation result:** Real contact traced the perch to the old right
+  wall, not the Refund Chute. Both production modes share its removal; hazard
+  and coin rules are untouched. The isolated review adds six recurring LOW,
+  MEDIUM and HIGH windows, Natural/ Authored × three movement settings,
+  and local run counters with writes disabled. Measured envelopes and real
+  moving-can pickup tests guide placement; live fairness remains unverified.
+
+## Preserved VM-0.8.2 Result
 
 - **Decision:** Keep Double Jump experimental. Test a few authored vertical
   pickups in a development scene; freeze Standard/Overload and defer the
@@ -210,7 +226,7 @@ slowdown; characters/cosmetics; progression/economy; global leaderboards;
 daily challenges; ads/IAP/Steam integration; monetization; Prototype A machine
 jam; additional modes; and broader presentation polish. Double Jump is an
 isolated experiment, not an adopted movement feature. None is authorized
-beyond the VM-0.8.2 founder comparison.
+beyond the VM-0.8.2.1 founder comparison.
 
 ## Current Work / Codex Artifacts
 
@@ -239,6 +255,7 @@ beyond the VM-0.8.2 founder comparison.
 
 ## Next Recommended Step
 
-Run all four conditions in `docs/vm082-vertical-refund-routes.md` and return
-to Startup Lab with observed choices, recoveries, unfairness and retries.
+Run the perch retest and the recurring condition comparison in
+`docs/vm0821-terrain-movement.md`; return to Startup Lab with observed choices,
+recoveries, unfairness and retries.
 Do not adopt Double Jump, merge, upload, retune or add systems before review.

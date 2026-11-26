@@ -1586,6 +1586,8 @@ func _apply_conveyor_support_velocity() -> void:
 
 
 func _enforce_control_band() -> void:
+	# The boundary is a coordinate limit, not a traversable wall cap.
+	player.right_boundary_x = control_band_right
 	var last_supported_center_x := (
 		conveyor_support_left_x + player_collision_size().x * 0.5
 	)
