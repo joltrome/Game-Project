@@ -11,11 +11,13 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated review candidate: **VM-0.8.2.1 — Terrain Relevance & Movement
-  Refinement** on `experiment/vm-0.8.2.1-terrain-movement`.
-- Preserved parent: VM-0.8.2 at `e0d45b96cbf30010d1fa4f8dcd0f00f8874da786`.
-- Candidate report: `docs/vm0821-terrain-movement.md`.
-- Candidate build: `builds/VM-0.8.2.1-TERRAIN-MOVEMENT-REVIEW/index.html`.
+- Isolated presentation candidate: **Central Refund — Arcade Punch**
+  on `review/central-refund-arcade-punch`, from VM-0.8.2.1
+  (`89b000820471c0ce4263a85e115f7e5a303dde15`).
+- Candidate report: `docs/central-refund-arcade-punch.md`.
+- Candidate build: `builds/CENTRAL-REFUND-ARCADE-PUNCH-REVIEW/index.html`.
+- VM-0.8.3 Encounter Flow remains separately preserved at `3044658`; its
+  authored scheduling is not part of this build.
 - Product direction: the conveyor game is primary. Standard remains an
   approachable 60-second shift; Overload is a separate veteran/mastery mode.
 
@@ -100,6 +102,8 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
+- Founder selected Work's Variant B for playable review, not final acceptance.
+
 - Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
   enabled apparent chute camping, and the one opening did not sustain
   traversal decisions.
@@ -121,6 +125,9 @@ Portrait shows `ROTATE DEVICE`.
   retuned or that VM-0.8.1's proposed difficulty/score weights are validated.
 
 ## Current Hypotheses
+
+- Central Refund punch may improve pickup recognition without losing attention
+  to hazards or obscuring Overload phase cues.
 
 - Recurring optional routes may make terrain relevant; Double 65 may add
   recovery without bypassing the same routes as Double 100.
@@ -146,7 +153,16 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.2.1 Decision and Candidate Result
+## Central Refund Decision and Candidate Result
+
+- **Decision:** Use Work's exact Variant B steps in this review only. Preserve
+  previous candidates, rules and production Single Jump.
+- **Result:** Both modes share one accepted-score-driven count. Legacy
+  stuck-zero did not reproduce in controlled desktop/mobile pickups. Rapid
+  pickup, pause/retry and desktop/emulated mobile pixels were checked.
+- **Authoritative spec:** `/Users/jeromenicholaz/.codex/.chatgpt-projects/g-p-6a620f9598f48191b1f5f1a94286b5cd/artifacts/vm0821_game_feel/study.md` and companion `index.html`/`compare.mp4`.
+
+## Preserved VM-0.8.2.1 Result
 
 - **Decision:** Remove the unintended right-wall perch while retaining the
   x760 control band. Keep all three movement settings experimental.
@@ -255,7 +271,6 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Run the perch retest and the recurring condition comparison in
-`docs/vm0821-terrain-movement.md`; return to Startup Lab with observed choices,
-recoveries, unfairness and retries.
-Do not adopt Double Jump, merge, upload, retune or add systems before review.
+Play Arcade Punch in Standard and Overload on desktop and physical landscape
+mobile. Bring pickup recognition, distraction and any count-mismatch clips
+to Startup Lab before merging, publishing, or expanding the work.

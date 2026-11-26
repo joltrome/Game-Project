@@ -75,6 +75,7 @@ var _rotate: C2PixelText
 var _hovered_control := -1
 var _last_layout_signature := ""
 var overload_hud: CohesionHUD
+var central_refund_counter: CentralRefundCounter
 var _overload_host_labels: Array[C2PixelText] = []
 
 
@@ -134,6 +135,44 @@ func _process(_delta: float) -> void:
 		_overload_host_labels[5].text = overload_hud.refund_text.text
 		for label in _overload_host_labels:
 			label.queue_redraw()
+		if overload_hud.central_refund_enabled and arcade_layout_active():
+			_layout_central_companions()
+
+
+func bind_central_refunds(source: CollectibleDirector) -> void:
+	if not is_instance_valid(central_refund_counter):
+		if not is_instance_valid(source):
+			return
+		central_refund_counter = CentralRefundCounter.new()
+		central_refund_counter.name = "CentralRefundCounter"
+		central_refund_counter.z_index = 5
+		add_child(central_refund_counter)
+	central_refund_counter.bind_source(source)
+	central_refund_counter.hide()
+
+
+func place_central_refunds(desktop_rect: Rect2, show_counter: bool) -> void:
+	if not is_instance_valid(central_refund_counter):
+		return
+	central_refund_counter.visible = show_counter
+	if not show_counter:
+		return
+	if not arcade_layout_active():
+		var fitted := desktop_rect.size / DESIGN_SIZE
+		central_refund_counter.place(
+			desktop_rect.position + Vector2(576, 42) * fitted, fitted, CentralRefundCounter.Layout.DESKTOP
+		)
+	elif cabinet_layout == CabinetLayout.SIDE_WINGS:
+		central_refund_counter.place(
+			Vector2(gameplay_bounds.get_center().x, safe_host_rect.position.y + 24.0 * _host_per_css.y),
+			_host_per_css, CentralRefundCounter.Layout.WINGS
+		)
+	else:
+		var gap_middle := lerpf(rectangles[1].end.x, rectangles[2].position.x, 0.44)
+		central_refund_counter.place(
+			Vector2(gap_middle, deck_control_rect.position.y + 36.0 * _host_per_css.y),
+			_host_per_css, CentralRefundCounter.Layout.DECK
+		)
 
 
 func _build_overload_host_hud() -> void:
@@ -429,6 +468,12 @@ func _layout() -> void:
 
 
 func _layout_overload_host_hud(show_arcade: bool) -> void:
+	if is_instance_valid(overload_hud) and overload_hud.central_refund_enabled:
+		for label in _overload_host_labels:
+			label.hide()
+		if show_arcade:
+			_layout_central_companions()
+		return
 	var show_hud := show_arcade and is_instance_valid(overload_hud) and overload_hud.overload_mode_enabled
 	for label in _overload_host_labels:
 		label.visible=show_hud
@@ -453,6 +498,43 @@ func _layout_overload_host_hud(show_arcade: bool) -> void:
 		title.position=Vector2(center_host.x-title.ink_width(title.text,2)*_host_per_css.x*0.5,center_host.y)
 		var value_center := _css_to_host(Rect2(Vector2(css_centers[index],value_y),Vector2.ZERO)).position
 		value.position=Vector2(value_center.x-value.ink_width(value.text,2)*_host_per_css.x*0.5,value_center.y)
+
+
+func _layout_central_companions() -> void:
+	var overload := overload_hud.overload_mode_enabled
+	var wings := cabinet_layout == CabinetLayout.SIDE_WINGS
+	var left := left_wing_rect.get_center().x if wings else rectangles[1].end.x
+	var right := right_wing_rect.get_center().x if wings else rectangles[2].position.x
+	var top := safe_host_rect.position.y if wings else deck_control_rect.position.y
+	var gap := right - left
+	_place_companion(0, overload, "SCORE", overload_hud.score_text.text,
+		Vector2(left if wings else left + gap * 0.19, top + (64.0 if wings else 8.0) * _host_per_css.y),
+		120.0 if wings else gap * 0.30 / _host_per_css.x, CREAM)
+	_place_companion(1, true, "SURVIVAL" if overload else "TIME", overload_hud.timer_text.text,
+		Vector2(left if wings else left + gap * 0.70, top + (132.0 if wings else 8.0) * _host_per_css.y),
+		120.0 if wings else gap * 0.30 / _host_per_css.x, overload_hud.timer_text.color)
+
+
+func _place_companion(index: int, show_value: bool, caption: String, number: String,
+		at: Vector2, max_width: float, tint: Color) -> void:
+	var title := _overload_host_labels[index]
+	var value := _overload_host_labels[index + 3]
+	title.visible = show_value
+	value.visible = show_value
+	if not show_value:
+		return
+	title.text = caption
+	title.glyph_scale = 1
+	value.text = number
+	value.color = tint
+	value.glyph_scale = 2 if value.ink_width(number, 2) <= max_width else 1
+	for label in [title, value]:
+		label.scale = _host_per_css
+		label.position = Vector2(
+			at.x - label.ink_width(label.text, label.glyph_scale) * _host_per_css.x * 0.5,
+			at.y + (15.0 * _host_per_css.y if label == value else 0.0)
+		)
+		label.queue_redraw()
 
 
 func _draw() -> void:

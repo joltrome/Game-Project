@@ -92,6 +92,8 @@ Per-task token counts and exact runtime model identity are not exposed to the pr
 
 | 2026-11-26 JST | VM-0.8.2.1 Terrain Relevance & Movement Refinement | ChatGPT Plus through Codex | gpt-6.2-sol; exact reasoning setting not exposed | Shared snapshot: 15% five-hour, 7% weekly used; task-only tokens and consumption unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot reproduction, fixed-step probes, regression, one Web export, local screenshots, documentation and isolated Git branch only. |
 
+| 2026-11-27 JST | Central Refund Arcade Punch review | ChatGPT Plus through Codex | gpt-6.2-sol; reasoning setting not exposed | Shared snapshot: 38% five-hour, 26% weekly used; task-only usage unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Work artifact inspection, Godot, tests, one Web review preset, Chrome captures, docs and isolated Git work. |
+
 ## Paid API session fields
 
 For any approved paid API session, append an entry containing all fields the provider exposes:

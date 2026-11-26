@@ -19,6 +19,7 @@ var _old_timer: Label
 var overload_mode_enabled: bool = false
 var overload_survival_points_per_second: int = 100
 var overload_refund_points: int = 250
+var central_refund_enabled := false
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -38,6 +39,13 @@ func _ready() -> void:
 		refund_label = _small_label("REFUNDS", Vector2(866,15))
 		overload_marking = _small_label("OVERLOAD", Vector2(64,63))
 		overload_marking.color = Color("f2ba45")
+	if central_refund_enabled:
+		refund_text.hide()
+		if overload_mode_enabled:
+			refund_label.hide()
+		else:
+			score_text.hide()
+		coins.score_changed.connect(func(_total: int) -> void: refresh())
 	refresh()
 
 func _process(_delta: float) -> void:
@@ -71,6 +79,10 @@ func refresh() -> void:
 	var width := timer_text.ink_width(timer_text.text,3)
 	if not overload_mode_enabled:
 		timer_text.position=Vector2(576-width/2,12)
+	if central_refund_enabled:
+		timer_text.position.x = 1120.0 - width
+		if overload_mode_enabled:
+			survival_label.position.x = timer_text.position.x - survival_label.ink_width("SURVIVAL", 2) - 14.0
 	timer_text.pivot_offset=Vector2(width/2,13.5)
 	timer_text.scale=_old_timer.scale
 	timer_text.queue_redraw()
@@ -98,6 +110,9 @@ func _small_label(value: String, position_value: Vector2) -> C2PixelText:
 	return label
 
 func _draw() -> void:
+	if central_refund_enabled:
+		draw_rect(Rect2(0,0,1152,44), Color("0d1424"))
+		return
 	if overload_mode_enabled:
 		draw_rect(Rect2(0,0,1152,42),Color("172b3d"))
 	draw_texture(COIN,coin_position)

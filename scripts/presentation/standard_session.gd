@@ -64,6 +64,7 @@ var _death_ready_at_msec: int = 0
 var _death_timer: Timer
 var auto_focus_pause_enabled: bool = true
 var hud: CohesionHUD
+@export var central_refund_review_enabled := false
 var pause_count: int = 0
 var death_reaction: StandardDeathReaction
 var _c2: C2Screen
@@ -87,6 +88,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	central_refund_review_enabled = central_refund_review_enabled or OS.has_feature("central_refund_review")
 	if OS.has_feature("vm0813_double_jump"):
 		experimental_additional_air_jumps = 1
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -304,6 +306,7 @@ func start_game() -> void:
 	hud.overload_mode_enabled = current_mode == RunMode.OVERLOAD
 	hud.overload_survival_points_per_second = overload_survival_points_per_second
 	hud.overload_refund_points = overload_refund_points
+	hud.central_refund_enabled = central_refund_review_enabled
 	_ui.add_child(hud)
 	if debug_intensity_review_enabled and current_mode == RunMode.OVERLOAD:
 		game.apply_overload_review_checkpoint(
@@ -327,6 +330,8 @@ func start_game() -> void:
 			GOLD
 		)
 	touch.overload_hud=hud
+	if central_refund_review_enabled:
+		touch.bind_central_refunds(hud.coins)
 	touch.set_game_active(true)
 	_frame_pacing.begin_run(mobile_playability_enabled)
 	_layout()
@@ -728,10 +733,13 @@ func _layout() -> void:
 			game.reflow_display()
 	if is_instance_valid(hud):
 		hud.visible = not (
-			current_mode == RunMode.OVERLOAD
+			(current_mode == RunMode.OVERLOAD or central_refund_review_enabled)
 			and use_mobile_monitor
 			and touch.arcade_layout_supported()
 		)
+	if central_refund_review_enabled and touch != null:
+		touch.place_central_refunds(fitted, state == State.GAME and is_instance_valid(hud)
+			and (not touch.touch_available or touch.is_landscape))
 
 
 func _mobile_layout_reference_size() -> Vector2:
@@ -760,6 +768,7 @@ func _mobile_device_pixel_ratio() -> float:
 func _clear_ui() -> void:
 	if touch != null:
 		touch.overload_hud=null
+		touch.bind_central_refunds(null)
 	hud=null
 	_c2 = null
 	for child in _ui.get_children():
