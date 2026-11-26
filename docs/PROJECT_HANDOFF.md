@@ -11,16 +11,11 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- In-progress isolated candidate: **VM-0.8.1.3 — Mode Record Readability +
-  Double-Jump Experiment** on
-  `release/vm-0.8.1.3-movement-record-readability`
-- Candidate source parent: VM-0.8.1.2 at
-  `852f8eab6692606fb440f8845f9c921c94a3bba7`
-- Candidate implementation commit: `746efd86050ee613b166d2f69286fd1dfefba657`
-  (pushed and independently verified against the configured GitHub remote).
-- Candidate report: `docs/vm0813-movement-record-readability.md`
-- Candidate builds: `builds/VM-0.8.1.3-SINGLE-JUMP.zip` and
-  `builds/VM-0.8.1.3-DOUBLE-JUMP-EXPERIMENT.zip`
+- Isolated review candidate: **VM-0.8.2 — Vertical Traversal & Refund Route
+  Experiment** on `experiment/vm-0.8.2-vertical-refund-routes`.
+- Preserved parent: VM-0.8.1.3 at `27e7c9b5b30cb20b2edbe4f4d38c8ce50c4eb07c`.
+- Candidate report: `docs/vm082-vertical-refund-routes.md`.
+- Candidate build: `builds/VM-0.8.2-VERTICAL-REFUND-REVIEW/index.html`.
 - Product direction: the conveyor game is primary. Standard remains an
   approachable 60-second shift; Overload is a separate veteran/mastery mode.
 
@@ -105,6 +100,9 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
+- 2026-11-26 founder review: Double Jump felt more dynamic but somewhat
+  floaty; nearly everything it enabled was already possible with Single Jump,
+  and play still felt repetitive. No permanent movement decision was made.
 - External tests selected the conveyor over the vertical-only arena and showed
   voluntary restarts plus meaningful survival-versus-Refund risk taking.
 - Experienced-player feedback asks why Standard stops at 60 seconds and reports
@@ -121,6 +119,9 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Current Hypotheses
 
+- Optional vertical Refund routes may give the existing jump and landed cans
+  meaning. Compare Single and Double on the same authored opening before
+  attributing any improvement to the extra jump.
 - Exactly one extra airborne jump may improve recovery and agency in late
   Overload without trivializing electrical threats, landed-can terrain, Refund
   choices or MAX pressure. Easier or smoother feel alone is not adoption
@@ -140,7 +141,19 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.1.3 Candidate Result
+## VM-0.8.2 Decision and Candidate Result
+
+- **Decision:** Keep Double Jump experimental. Test a few authored vertical
+  pickups in a development scene; freeze Standard/Overload and defer the
+  unaccepted Work scoreboard and suspected, unverified Overload Refund HUD
+  inconsistency.
+- **Implementation result:** Four record-disabled conditions compare natural
+  versus authored coins and Single versus Double from the same initial moving
+  can with the same hazard settings. Real physics tests reached the high coin
+  by jumping from the can with Single, or by staying airborne with Double.
+  This does not validate natural generation or engagement.
+
+## Preserved VM-0.8.1.3 Candidate
 
 - Mode Select places each persistent Best directly beneath its own authored
   mode button on the cream control surface. Standard zero is explicit and
@@ -197,7 +210,7 @@ slowdown; characters/cosmetics; progression/economy; global leaderboards;
 daily challenges; ads/IAP/Steam integration; monetization; Prototype A machine
 jam; additional modes; and broader presentation polish. Double Jump is an
 isolated experiment, not an adopted movement feature. None is authorized
-beyond the VM-0.8.1.3 founder comparison.
+beyond the VM-0.8.2 founder comparison.
 
 ## Current Work / Codex Artifacts
 
@@ -226,9 +239,6 @@ beyond the VM-0.8.1.3 founder comparison.
 
 ## Next Recommended Step
 
-Run the controlled Single-versus-Double protocol in
-`docs/vm0813-movement-record-readability.md`: Standard briefly, then identical
-SATURATED 30/45/60-MAX review states in each movement condition. Verify agency,
-airtime, electrical/D3/landed-can/Refund relevance, hosted Mode Select record
-readability and physical-phone repeated Jump input. Do not adopt Double Jump,
-merge, upload, retune or add systems until Startup Lab reviews the evidence.
+Run all four conditions in `docs/vm082-vertical-refund-routes.md` and return
+to Startup Lab with observed choices, recoveries, unfairness and retries.
+Do not adopt Double Jump, merge, upload, retune or add systems before review.
