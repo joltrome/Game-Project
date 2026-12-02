@@ -98,6 +98,8 @@ Per-task token counts and exact runtime model identity are not exposed to the pr
 
 | 2026-12-02 JST | VM-0.8.6 arcade difficulty review | ChatGPT Plus through Codex | GPT-6.2 Sol requested; runtime model/reasoning not independently exposed | Shared snapshot: 69% five-hour, 11% weekly used; task-only usage unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot, Chrome, one Web build and isolated GitHub branch. |
 
+| 2026-12-02 JST | VM-0.9.0 external playtest candidate | ChatGPT Plus through Codex | GPT-6.2 Sol requested; exact runtime model/reasoning not independently exposed | Shared snapshot: 98% five-hour, 28% weekly used; task-only usage unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot, isolated Chrome, one Web ZIP and isolated GitHub branch only. |
+
 ## Paid API session fields
 
 For any approved paid API session, append an entry containing all fields the provider exposes:

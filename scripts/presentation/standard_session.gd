@@ -17,6 +17,8 @@ const VOLUME_SLIDER := preload("res://scripts/presentation/c2_volume_slider.gd")
 const FRAME_PACING := preload("res://scripts/presentation/frame_pacing_telemetry.gd")
 const OVERLOAD_RECORD_STORE := preload("res://scripts/presentation/overload_record_store.gd")
 const OVERLOAD_SCORE := preload("res://scripts/presentation/overload_score.gd")
+const PLAYTEST_STANDARD_BEST := "user://vm090_standard_best.cfg"
+const PLAYTEST_OVERLOAD_BEST := "user://vm090_overload_best.cfg"
 
 @export var score_storage_path: String = "user://standard_best.cfg"
 @export var audio_settings_path: String = "user://standard_audio.cfg"
@@ -65,6 +67,7 @@ var _death_timer: Timer
 var auto_focus_pause_enabled: bool = true
 var hud: CohesionHUD
 @export var central_refund_review_enabled := false
+@export var external_playtest_candidate_enabled := false
 var game_feel_review_enabled := false
 var arcade_difficulty_review_enabled := false
 var review_arcade_standard := false
@@ -97,6 +100,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	external_playtest_candidate_enabled = external_playtest_candidate_enabled or OS.has_feature("vm090_external_playtest")
 	central_refund_review_enabled = central_refund_review_enabled or OS.has_feature("central_refund_review")
 	arcade_difficulty_review_enabled = arcade_difficulty_review_enabled or OS.has_feature("vm086_arcade_review")
 	game_feel_review_enabled = game_feel_review_enabled or arcade_difficulty_review_enabled or OS.has_feature("vm085_game_feel_review")
@@ -118,12 +122,19 @@ func _ready() -> void:
 					review_overload_max_time = int(max_parameter)
 	if OS.has_feature("vm0813_double_jump"):
 		experimental_additional_air_jumps = 1
+	if external_playtest_candidate_enabled:
+		central_refund_review_enabled = true
+		game_feel_review_enabled = false
+		arcade_difficulty_review_enabled = false
+		debug_intensity_review_enabled = false
+		debug_movement_review_enabled = false
+		experimental_additional_air_jumps = 0
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 100
 	get_window().title = "GET CANNED!"
-	scores.storage_path = score_storage_path
+	scores.storage_path = PLAYTEST_STANDARD_BEST if external_playtest_candidate_enabled and score_storage_path == "user://standard_best.cfg" else score_storage_path
 	scores.load_best()
-	overload_records.storage_path = overload_storage_path
+	overload_records.storage_path = PLAYTEST_OVERLOAD_BEST if external_playtest_candidate_enabled and overload_storage_path == "user://overload_best.cfg" else overload_storage_path
 	overload_records.load_bests()
 	_ui = Control.new()
 	_ui.name = "Presentation"
@@ -137,6 +148,7 @@ func _ready() -> void:
 	_death_timer.timeout.connect(_finish_death_beat)
 	add_child(_death_timer)
 	touch = StandardTouchControls.new()
+	touch.allow_web_touch_override = not external_playtest_candidate_enabled
 	add_child(touch)
 	touch.pause_requested.connect(_toggle_pause_with_confirm)
 	resized.connect(_layout)
@@ -273,8 +285,14 @@ func start_game() -> void:
 	if arcade_difficulty_review_enabled and review_accelerated_overload and game.overload_mode_enabled:
 		game.accelerated_overload_max_time = review_overload_max_time
 	game.takeoff_review_enabled = game_feel_review_enabled and review_takeoff
+	if external_playtest_candidate_enabled:
+		game.standard_arcade_review = not game.overload_mode_enabled
+		game.accelerated_overload_max_time = 20 if game.overload_mode_enabled else 0
+		game.takeoff_review_enabled = true
 	game.vm081_presentation_enabled = overload_mode_available
-	if overload_mode_available:
+	if external_playtest_candidate_enabled:
+		game.build_id_override = "VM-0.9.0-EXTERNAL-PLAYTEST"
+	elif overload_mode_available:
 		game.build_id_override = (
 			"VM-0.8.1.3-DOUBLE-JUMP-EXPERIMENT"
 			if experimental_additional_air_jumps > 0
@@ -299,7 +317,8 @@ func start_game() -> void:
 	elif ballistic_coins_enabled:
 		game.build_id_override = "VM-0.6.7-BALLISTIC-COINS"
 	# Both flags are required. A normal release can never enable the overlay.
-	game.debug_overlay_toggle_allowed = OS.is_debug_build() and OS.has_feature("standard_debug")
+	game.debug_overlay_toggle_allowed = not external_playtest_candidate_enabled and OS.is_debug_build() and OS.has_feature("standard_debug")
+	game.install_debug_overlay = not external_playtest_candidate_enabled
 	game.v2_debug_overlay_enabled = false
 	game.refund_chute_enabled = refund_chute_enabled
 	add_child(game)
@@ -446,6 +465,12 @@ func show_mode_select() -> void:
 	)
 	_c2.wire_focus()
 	_create_mode_record_display()
+	if external_playtest_candidate_enabled:
+		var controls := "MOVE: A/D OR ARROWS   JUMP: SPACE"
+		if touch.touch_available:
+			controls = "USE THE ON-SCREEN MOVE AND JUMP BUTTONS"
+		_add_centered_label(_c2, controls, 576.0, 279.0, "small", 3, CREAM)
+		_add_centered_label(_c2, "BELT PULLS LEFT   AVOID OUT   GRAB REFUND COINS", 576.0, 309.0, "small", 3, CREAM)
 	if game_feel_review_enabled:
 		_review_condition_label = _add_centered_label(_c2, "", 576.0, 306.0, "small", 2, CREAM)
 		if arcade_difficulty_review_enabled:
@@ -486,7 +511,7 @@ func _overload_condition() -> String:
 
 func _create_mode_record_display() -> void:
 	_standard_record_label = _add_centered_label(
-		_c2, "60 SECOND SHIFT   BEST", 396.0, 560.0, "small", 2, INK
+		_c2, "SURVIVE 60S   BEST" if external_playtest_candidate_enabled else "60 SECOND SHIFT   BEST", 396.0, 560.0, "small", 2, INK
 	)
 	_standard_record_label.name = "StandardRecordLabel"
 	_standard_record_value = _add_centered_label(
@@ -494,7 +519,7 @@ func _create_mode_record_display() -> void:
 	)
 	_standard_record_value.name = "StandardRecordValue"
 	_overload_record_label = _add_centered_label(
-		_c2, "ENDLESS / ESCALATING   BEST", 804.0, 560.0, "small", 2, INK
+		_c2, "SURVIVE AS LONG AS YOU CAN   BEST" if external_playtest_candidate_enabled else "ENDLESS / ESCALATING   BEST", 804.0, 560.0, "small", 2, INK
 	)
 	_overload_record_label.name = "OverloadRecordLabel"
 	var overload_value := (
@@ -568,6 +593,8 @@ func _finish_death_beat() -> void:
 func _on_completion(score: int, serial: int) -> void:
 	if serial == _run_serial and state == State.GAME:
 		_frame_pacing.finish_run("completion")
+		if external_playtest_candidate_enabled:
+			last_survival_seconds = game.conveyor.survival_time
 		_show_results(score, true)
 
 
@@ -646,6 +673,10 @@ func _show_results(score: int, survived: bool) -> void:
 			if arcade_difficulty_review_enabled:
 				notice = ("STANDARD B" if game.standard_arcade_review else "STANDARD A") + " - RECORDS DISABLED"
 			_add_centered_label(_c2, notice, 576.0, 218.0, "small", 1, GOLD)
+		elif external_playtest_candidate_enabled:
+			result_survival = _add_centered_label(_c2, "STANDARD   %s   %s" % [
+				OVERLOAD_RECORD_STORE.format_survival_time(last_survival_seconds), _playtest_outcome_detail(),
+			], 576.0, 222.0, "small", 2, CREAM)
 	var retry := _c2.add_button("retry", "RETRY", Rect2(336,472,280,70), start_game, true)
 	_c2.add_button("menu", "MENU", Rect2(644,478,144,64), _confirmed(show_menu))
 	_add_volume_sliders(_c2, Vector2(790.0, 538.0))
@@ -660,6 +691,21 @@ static func death_uses_impact_sound(cause: ConveyorPrototype.DeathCause) -> bool
 		ConveyorPrototype.DeathCause.BACKGROUND_PRODUCT,
 		ConveyorPrototype.DeathCause.RETRIEVAL_CARRIAGE,
 	]
+
+
+func _playtest_outcome_detail() -> String:
+	if last_survived:
+		return "SHIFT COMPLETE"
+	match last_death_cause:
+		ConveyorPrototype.DeathCause.FALLING_PRODUCT:
+			return "FALLING PRODUCT"
+		ConveyorPrototype.DeathCause.BACKGROUND_PRODUCT:
+			return "RACK DROP"
+		ConveyorPrototype.DeathCause.RETRIEVAL_CARRIAGE:
+			return "ELECTRICAL SWEEP"
+		ConveyorPrototype.DeathCause.LEFT_OUT:
+			return "SWEPT INTO OUT"
+	return "RUN ENDED"
 
 
 func _score_text(value: int, grouped: bool = false) -> C2PixelText:
@@ -691,6 +737,8 @@ func _add_overload_result_details() -> void:
 	_add_pixel_label(_c2, "ESC: MENU", Vector2(240,577), "small", 2, INK)
 	if _debug_records_disabled():
 		_add_centered_label(_c2, "DEBUG RUN - RECORDS DISABLED", 576.0, 218.0, "small", 1, GOLD)
+	elif external_playtest_candidate_enabled:
+		_add_centered_label(_c2, _playtest_outcome_detail(), 576.0, 218.0, "small", 2, CREAM)
 	_add_centered_label(_c2, "SCORE", 576.0, 244.0, "small", 2, CREAM)
 	var score_scale := 5
 	while result_score.ink_width(result_score.text, score_scale) > 512.0 and score_scale > 1:

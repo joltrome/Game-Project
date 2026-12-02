@@ -76,6 +76,7 @@ var _hovered_control := -1
 var _last_layout_signature := ""
 var overload_hud: CohesionHUD
 var central_refund_counter: CentralRefundCounter
+var allow_web_touch_override := true
 var _overload_host_labels: Array[C2PixelText] = []
 
 
@@ -90,10 +91,10 @@ func _ready() -> void:
 		# Explicit local QA override. Production phones still use capability
 		# detection; this query only lets the real Web release be reviewed in a
 		# desktop mobile-sized browser without creating a second gameplay scene.
-		touch_available = touch_available or bool(JavaScriptBridge.eval(
+		touch_available = touch_available or (allow_web_touch_override and bool(JavaScriptBridge.eval(
 			"new URLSearchParams(location.search).has('mobile_touch_review')",
 			true
-		))
+		)))
 	for i in ACTIONS.size():
 		var button := TouchScreenButton.new()
 		button.action = ACTIONS[i]

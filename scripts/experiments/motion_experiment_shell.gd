@@ -28,6 +28,7 @@ const CONVEYOR_PRODUCT_SCENE := preload("res://scenes/hazards/conveyor_product.t
 var compressed_overload_review := false
 var standard_arcade_review := false
 var accelerated_overload_max_time := 0
+var install_debug_overlay := true
 var takeoff_review_enabled := false
 @export var vm081_presentation_enabled: bool = false
 
@@ -205,6 +206,7 @@ func _build_variant() -> void:
 		v2_visual_integration.vm081_electrical_enabled = vm081_presentation_enabled
 		v2_visual_integration.takeoff_review_enabled = takeoff_review_enabled
 		v2_visual_integration.debug_overlay_enabled = v2_debug_overlay_enabled
+		v2_visual_integration.install_debug_overlay = install_debug_overlay
 		v2_visual_integration.debug_overlay_toggle_allowed = debug_overlay_toggle_allowed
 		conveyor.add_child(v2_visual_integration)
 	if conveyor.overload_mode_enabled and vm081_presentation_enabled:

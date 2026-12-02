@@ -117,6 +117,7 @@ const VIS02_ACTIVE_RACK_COLUMNS := [4, 6, 8]
 var conveyor: ConveyorPrototype
 var background_drop_director: MotionBackgroundDropDirector
 var debug_overlay_enabled: bool = false
+var install_debug_overlay := true
 var debug_overlay_toggle_allowed: bool = true
 var vis02_enabled: bool = false
 var vis03_enabled: bool = false
@@ -171,7 +172,8 @@ func _ready() -> void:
 	_install_rack_visuals()
 	_connect_runtime_signals()
 	_install_refund_chute_visual()
-	_install_debug_overlay()
+	if install_debug_overlay:
+		_install_debug_overlay()
 	_scan_runtime_objects()
 	_previous_grounded = conveyor.player.is_on_floor()
 	set_process(true)

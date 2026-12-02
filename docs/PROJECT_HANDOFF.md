@@ -11,14 +11,15 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated candidate: **VM-0.8.6 — Arcade Difficulty Rebalance**
-  on `review/vm-0.8.6-arcade-difficulty`, from VM-0.8.5 (`acda6ee`).
-- Candidate report: `docs/vm086-arcade-difficulty.md`.
-- Candidate build: `builds/VM-0.8.6-ARCADE-DIFFICULTY-REVIEW/index.html`.
+- Founder-accepted external-validation candidate: **VM-0.9.0**, on
+  `release-candidate/vm-0.9.0-external-playtest`, from VM-0.8.6 (`10e07fc`).
+- Candidate report: `docs/vm090-external-playtest.md`.
+- Candidate build: `builds/VM-0.9.0-EXTERNAL-PLAYTEST/index.html`
+  and `builds/VM-0.9.0-EXTERNAL-PLAYTEST-web.zip`.
 - VM-0.8.3 Encounter Flow remains separately preserved at `3044658`; its
   authored scheduling is not part of this build.
-- Product direction: the conveyor game is primary. Standard remains an
-  approachable 60-second shift; Overload is a separate veteran/mastery mode.
+- Product direction: a demanding 60-second Standard shift and a separate
+  accelerated veteran/mastery Overload. External validation is pending.
 
 ## Current Game
 
@@ -37,12 +38,12 @@ Portrait shows `ROTATE DEVICE`.
 
 - Shared player controller, collision, jump, coyote time, buffering, support
   velocity, and zero-inertia grounded response.
-- Standard's 60-second timer, difficulty, hazard timing, completion, death,
-  score behavior, VM-0.7.3 Refund Coin pressure, teaching coin, and D3 schedule.
+- Candidate Standard uses VM-0.8.6 B pressure, D3 and chute-based opening.
+  Its 60-second completion, death, score and one-point Refund rules remain.
 - Left-moving physical conveyor, landed-can support behavior, current product
   geometry, and player-relative recovery limits.
-- D3 source/rack logic, warning priority, reservations, fall behavior, and
-  Standard's six authored background drops.
+- D3 source/rack logic, warning priority, reservations and fall behavior.
+  Candidate Standard uses the existing repeat schedule until shift end.
 - One Concept C Refund Chute, ballistic coin planner, one-point Refunds,
   exactly-once collection, can support, and current placement safety.
 - Existing horizontal Sweeper/carriage mechanics: 96×28 collider, y=518,
@@ -101,6 +102,11 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
+- Founder found Escalating Standard more entertaining and challenging to
+  clear, Accelerated Overload suitably severe, and the audiovisual
+  presentation too restrained. This is not a broader retention finding.
+- The traversal and authored encounter-flow branches were technically viable
+  but did not demonstrate sufficient perceived improvement to promote.
 - Founder found live Arcade Punch B satisfying and readable even in quick
   succession and in Overload. Takeoff looked more expressive in Work's
   preview; neither new landing treatment showed a clear improvement.
@@ -157,7 +163,16 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.6 Decision and Candidate Result
+## VM-0.9.0 Decision and Candidate Result
+
+- **Decision:** Promote VM-0.8.6 B Standard and C Overload at MAX 20 to the
+  external candidate only; retain single jump, provisional takeoff, Arcade
+  Punch and current audio. Defer audiovisual escalation to Work.
+- **Result:** Clean Web build, isolated persistent records, onboarding and
+  cause/time on results. Browser reload verified for both modes. Physical
+  phone and uncoached external testing are pending.
+
+## Preserved VM-0.8.6 Result
 
 - **Decision:** Preserve Arcade Punch B; leave the takeoff benefit unvalidated
   and retain its toggle. Change neither landing, scoring, nor production defaults.
@@ -293,7 +308,6 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Keep takeoff fixed. Alternate Standard A/B and compare the opening and
-final 20 seconds. Compare Overload A/B/C at the primary 20s MAX onset.
-Bring first sustained pressure, understandable deaths, Refund pursuit
-and voluntary Retry evidence to Startup Lab before changing defaults.
+Verify a physical landscape phone, then run uncoached external tests with
+the candidate. Bring comprehension, readable deaths, Refund pursuit and
+voluntary Retry evidence to Startup Lab before any publication or tuning.

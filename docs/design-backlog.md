@@ -4,6 +4,10 @@ This backlog records ideas without granting implementation approval. Evidence, h
 
 ## Postponed
 
+- **VM-0.9.0 follow-up:** Work owns audiovisual escalation exploration.
+  Five-second opening, sustained MAX legibility and provisional takeoff
+  remain review questions, not permission to tune or add effects.
+
 - **VM-0.8.1.2 founder follow-up:** Do not tune the 0/10/20/30/45/60 terminal
   curve, three-Sweeper/three-product MAX caps, 85% Overload conveyor cap,
   Overload-specific response solver, D3 coexistence rule, 112-attempt coin
@@ -41,6 +45,12 @@ This backlog records ideas without granting implementation approval. Evidence, h
 - **Right-side VEND ELEVATOR visual revision:** VIS-03 preserves the current schematic elevator because it does not block the runtime review. Revisit only after Startup Lab evaluates the integrated rack/warning candidate; do not change its gameplay source, geometry, timing, or collision while addressing visual coherence.
 
 ## Rejected for the current direction
+
+- **Traversal and encounter flow (VM-0.8.2, 0.8.2.1, 0.8.3):** Implemented
+  safely enough for controlled review but did not demonstrate sufficient
+  perceived improvement to adopt. Preserve branches/builds and evidence;
+  no Double Jump, authored encounters, or permanent traversal additions
+  in VM-0.9.0. This is not an irreversible rejection of future hypotheses.
 
 - **Full 30-second mode switching:** Do not alternate between two complete game modes. Prototype B is the primary direction; Prototype A is preserved only as a possible future machine-jam event.
 
