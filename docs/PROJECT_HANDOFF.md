@@ -11,11 +11,10 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated presentation candidate: **Central Refund — Arcade Punch**
-  on `review/central-refund-arcade-punch`, from VM-0.8.2.1
-  (`89b000820471c0ce4263a85e115f7e5a303dde15`).
-- Candidate report: `docs/central-refund-arcade-punch.md`.
-- Candidate build: `builds/CENTRAL-REFUND-ARCADE-PUNCH-REVIEW/index.html`.
+- Isolated candidate: **VM-0.8.5 — Game Feel Foundation & Overload Pacing**
+  on `review/vm-0.8.5-game-feel`, from Arcade Punch B (`3c18546`).
+- Candidate report: `docs/vm085-game-feel.md`.
+- Candidate build: `builds/VM-0.8.5-GAME-FEEL-REVIEW/index.html`.
 - VM-0.8.3 Encounter Flow remains separately preserved at `3044658`; its
   authored scheduling is not part of this build.
 - Product direction: the conveyor game is primary. Standard remains an
@@ -102,7 +101,12 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Latest Playtest Evidence
 
-- Founder selected Work's Variant B for playable review, not final acceptance.
+- Founder found live Arcade Punch B satisfying and readable even in quick
+  succession and in Overload. Takeoff looked more expressive in Work's
+  preview; neither new landing treatment showed a clear improvement.
+- Founder found Standard easy and Overload more dynamic but initially too
+  slow, becoming substantially challenging around 40 seconds. Familiarity
+  may contribute; Standard is not retuned.
 
 - Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
   enabled apparent chute camping, and the one opening did not sustain
@@ -126,8 +130,8 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Current Hypotheses
 
-- Central Refund punch may improve pickup recognition without losing attention
-  to hazards or obscuring Overload phase cues.
+- Compressed phase thresholds may move readable Overload pressure forward
+  without making individual hazards or MAX harder.
 
 - Recurring optional routes may make terrain relevant; Double 65 may add
   recovery without bypassing the same routes as Double 100.
@@ -153,14 +157,20 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## Central Refund Decision and Candidate Result
+## VM-0.8.5 Decisions and Candidate Result
 
-- **Decision:** Use Work's exact Variant B steps in this review only. Preserve
-  previous candidates, rules and production Single Jump.
+- **Decision:** Prefer Arcade Punch B; implement approved takeoff only, defer
+  belt and moving-can landings. Keep production Single Jump, Standard
+  difficulty, and Current Overload as defaults.
 - **Result:** Both modes share one accepted-score-driven count. Legacy
   stuck-zero did not reproduce in controlled desktop/mobile pickups. Rapid
   pickup, pause/retry and desktop/emulated mobile pixels were checked.
+- **Result:** Takeoff is presentation-only; measured physics match with it
+  on/off. Current and Compressed are selectable in one record-disabled build.
+  Matched 40 s scheduler fixture: 21 vs 29 accepted patterns, 20 vs 29 sweeps,
+  4 D3 releases each. Human pacing and physical-phone readability are open.
 - **Authoritative spec:** `/Users/jeromenicholaz/.codex/.chatgpt-projects/g-p-6a620f9598f48191b1f5f1a94286b5cd/artifacts/vm0821_game_feel/study.md` and companion `index.html`/`compare.mp4`.
+- **Takeoff spec:** `/Users/jeromenicholaz/.codex/.chatgpt-projects/g-p-6a620f9598f48191b1f5f1a94286b5cd/artifacts/game_feel_stage2/HANDOFF.md` and companion `takeoff.mp4`.
 
 ## Preserved VM-0.8.2.1 Result
 
@@ -271,6 +281,7 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Play Arcade Punch in Standard and Overload on desktop and physical landscape
-mobile. Bring pickup recognition, distraction and any count-mismatch clips
+Compare takeoff on/off in Standard, then alternate Current/Compressed
+Overload with takeoff held constant. Bring desktop and physical-phone
+readability, first sustained pressure and response-window observations
 to Startup Lab before merging, publishing, or expanding the work.

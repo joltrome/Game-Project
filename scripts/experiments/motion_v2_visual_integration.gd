@@ -4,6 +4,13 @@ extends Node
 signal live_death_pose(snapshot: Dictionary)
 var external_death_presentation_enabled := false
 var landed_contact_offset_y := 0.0
+var takeoff_review_enabled := false
+var _takeoff_age := 0.0
+var _takeoff_pose: StringName = &""
+var _takeoff_first_sample := false
+const TAKEOFF_COMPRESS_SECONDS := 0.050
+const TAKEOFF_EXTEND_END_SECONDS := 0.120
+const TAKEOFF_TUCK_SECONDS := 0.100
 
 enum ProductVariant {
 	RED_SODA,
@@ -697,6 +704,65 @@ func _install_technician() -> void:
 	if vis04_enabled:
 		_technician_sprite.scale = Vector2.ONE * 1.25
 	_technician_sprite.play(&"idle")
+	if vis04_enabled and takeoff_review_enabled:
+		_install_takeoff_poses(frames)
+		player.jump_accepted.connect(_on_takeoff.bind(&"takeoff_compress"))
+		player.airborne_jump_accepted.connect(_on_takeoff.bind(&"takeoff_tuck"))
+
+
+func _install_takeoff_poses(frames: SpriteFrames) -> void:
+	var source := frames.get_frame_texture(&"jump", 0) as AtlasTexture
+	var base := source.atlas.get_image().get_region(Rect2i(source.region))
+	base.convert(Image.FORMAT_RGBA8)
+	base.resize(50, 60, Image.INTERPOLATE_NEAREST)
+	# Keep the cap and upper torso intact; deform only the lower 28 rows.
+	for spec: Array in [[&"takeoff_compress", 50, 54], [&"takeoff_extend", 50, 64], [&"takeoff_tuck", 54, 50]]:
+		var width: int = spec[1]
+		var height: int = spec[2]
+		var pose := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
+		pose.blit_rect(base, Rect2i(0, 0, 50, 32), Vector2i(roundi((width - 50) * 0.5), 0))
+		var legs := base.get_region(Rect2i(0, 32, 50, 28))
+		legs.resize(width, height - 32, Image.INTERPOLATE_NEAREST)
+		pose.blit_rect(legs, Rect2i(0, 0, width, height - 32), Vector2i(0, 32))
+		frames.add_animation(spec[0])
+		frames.add_frame(spec[0], ImageTexture.create_from_image(pose))
+
+
+func _on_takeoff(pose: StringName) -> void:
+	if conveyor.gameplay_is_stopped() or conveyor.player.is_on_floor() or conveyor.player.velocity.y >= 0.0:
+		return
+	_takeoff_age = 0.0
+	_takeoff_first_sample = true
+	_takeoff_pose = pose
+	_show_takeoff_pose(pose)
+
+
+func _show_takeoff_pose(pose: StringName) -> void:
+	var frame_size := _technician_sprite.sprite_frames.get_frame_texture(pose, 0).get_size()
+	_technician_sprite.scale = Vector2.ONE
+	_technician_sprite.position = Vector2(-frame_size.x * 0.5, -frame_size.y)
+	_technician_sprite.play(pose)
+
+
+func _update_takeoff_pose(delta: float, grounded: bool, vertical_velocity: float) -> bool:
+	if _takeoff_pose == &"":
+		return false
+	if _takeoff_first_sample:
+		_takeoff_first_sample = false
+	else:
+		_takeoff_age += delta
+	var tucked := _takeoff_pose == &"takeoff_tuck"
+	var ends_at := TAKEOFF_TUCK_SECONDS if tucked else TAKEOFF_EXTEND_END_SECONDS
+	if grounded or vertical_velocity >= 0.0 or conveyor.gameplay_is_stopped() or _takeoff_age + 0.00001 >= ends_at:
+		_takeoff_pose = &""
+		_technician_sprite.position = Vector2(-25, -60)
+		return false
+	var pose := _takeoff_pose
+	if not tucked and _takeoff_age + 0.00001 >= TAKEOFF_COMPRESS_SECONDS:
+		pose = &"takeoff_extend"
+	if _technician_sprite.animation != pose:
+		_show_takeoff_pose(pose)
+	return true
 
 
 func _install_conveyor_tiles() -> void:
@@ -1005,6 +1071,11 @@ func _update_technician(delta: float) -> void:
 		input_axis,
 		_land_visual_remaining > 0.0
 	)
+	if not is_zero_approx(input_axis) and _takeoff_pose != &"takeoff_tuck":
+		_technician_anchor.scale.x = 1.0 if input_axis > 0.0 else -1.0
+	_previous_grounded = grounded
+	if _update_takeoff_pose(delta, grounded, player.velocity.y):
+		return
 	if vis04_enabled:
 		# The authored S1 RUN is already 50x60. Other states retain VIS-03's
 		# 40x48 art and use one uniform 1.25x nearest-neighbour scale so their
@@ -1014,9 +1085,6 @@ func _update_technician(delta: float) -> void:
 		)
 	if _technician_sprite.animation != animation:
 		_technician_sprite.play(animation)
-	if not is_zero_approx(input_axis):
-		_technician_anchor.scale.x = 1.0 if input_axis > 0.0 else -1.0
-	_previous_grounded = grounded
 
 
 func _update_product_visual_states() -> void:
@@ -1055,7 +1123,7 @@ func _update_carriage_visual_states() -> void:
 		var should_return := sweeper.position.x >= sweeper.exit_x - sweeper.hazard_size.x
 		var target_animation: StringName
 		if vm081_electrical_enabled:
-			target_animation = &"live_exit" if should_return else &"late" if conveyor.overload_mode_enabled and conveyor.survival_time >= 30.0 else &"standard"
+			target_animation = &"live_exit" if should_return else &"late" if conveyor.overload_mode_enabled and conveyor.overload_phase_at(conveyor.survival_time) >= 3 else &"standard"
 		else:
 			target_animation = &"return" if should_return else &"active_sweep"
 		if sprite.animation != target_animation:
@@ -1140,6 +1208,7 @@ func _on_collectible_spawned(coin: ConveyorCollectible) -> void:
 func _on_player_died_visual() -> void:
 	# ConveyorPrototype disables player physics and gameplay interaction before
 	# emitting player_died, so this collapsed pose is presentation-only.
+	_takeoff_pose = &""
 	if external_death_presentation_enabled:
 		live_death_pose.emit({
 			"texture":_technician_sprite.sprite_frames.get_frame_texture(_technician_sprite.animation,_technician_sprite.frame),

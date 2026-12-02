@@ -20,6 +20,7 @@ var overload_mode_enabled: bool = false
 var overload_survival_points_per_second: int = 100
 var overload_refund_points: int = 250
 var central_refund_enabled := false
+var overload_review_condition := ""
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -37,7 +38,8 @@ func _ready() -> void:
 		score_label = _small_label("SCORE", Vector2(68,15))
 		survival_label = _small_label("SURVIVAL", Vector2(408,15))
 		refund_label = _small_label("REFUNDS", Vector2(866,15))
-		overload_marking = _small_label("OVERLOAD", Vector2(64,63))
+		var mode_text := "OVERLOAD" if overload_review_condition.is_empty() else "OVERLOAD " + overload_review_condition
+		overload_marking = _small_label(mode_text, Vector2(64,63))
 		overload_marking.color = Color("f2ba45")
 	if central_refund_enabled:
 		refund_text.hide()

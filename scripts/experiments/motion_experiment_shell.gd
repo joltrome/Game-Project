@@ -25,6 +25,8 @@ const CONVEYOR_PRODUCT_SCENE := preload("res://scenes/hazards/conveyor_product.t
 @export var clean_control_hint_duration: float = 4.0
 @export var local_instrumentation_enabled: bool = true
 @export var overload_mode_enabled: bool = false
+var compressed_overload_review := false
+var takeoff_review_enabled := false
 @export var vm081_presentation_enabled: bool = false
 
 var conveyor: ConveyorPrototype
@@ -136,6 +138,12 @@ func _update_contained_viewport() -> void:
 func _build_variant() -> void:
 	conveyor = CONVEYOR_SCENE.instantiate() as ConveyorPrototype
 	conveyor.overload_mode_enabled = overload_mode_enabled
+	if overload_mode_enabled and compressed_overload_review:
+		conveyor.overload_curve_times = PackedFloat32Array([0, 5, 10, 15, 25, 40])
+		conveyor.overload_d3_sweeper_overlap_threshold = conveyor.overload_curve_times[3]
+		conveyor.overload_multi_falling_threshold = conveyor.overload_curve_times[3]
+		conveyor.overload_multi_sweeper_threshold = conveyor.overload_curve_times[4]
+		conveyor.overload_maximum_intensity_time = conveyor.overload_curve_times[5]
 	var round_controller := conveyor.get_node("RoundController") as FixedRoundController
 	round_controller.fixed_round_enabled = not overload_mode_enabled
 	if vis02_runtime_art_enabled:
@@ -179,6 +187,7 @@ func _build_variant() -> void:
 		v2_visual_integration.vis04_configuration_id = vis04_configuration_id
 		v2_visual_integration.refund_chute_enabled = refund_chute_enabled
 		v2_visual_integration.vm081_electrical_enabled = vm081_presentation_enabled
+		v2_visual_integration.takeoff_review_enabled = takeoff_review_enabled
 		v2_visual_integration.debug_overlay_enabled = v2_debug_overlay_enabled
 		v2_visual_integration.debug_overlay_toggle_allowed = debug_overlay_toggle_allowed
 		conveyor.add_child(v2_visual_integration)
@@ -188,6 +197,13 @@ func _build_variant() -> void:
 		overload_emergency_visual.conveyor = conveyor
 		overload_emergency_visual.background_drop_director = background_drop_director
 		overload_emergency_visual.debug_stage_keys_enabled = debug_overlay_toggle_allowed
+		if compressed_overload_review:
+			var times := conveyor.overload_curve_times
+			overload_emergency_visual.warning_threshold_seconds = times[1]
+			overload_emergency_visual.critical_threshold_seconds = times[2]
+			overload_emergency_visual.severe_threshold_seconds = times[3]
+			overload_emergency_visual.catastrophic_threshold_seconds = times[4]
+			overload_emergency_visual.maximum_threshold_seconds = times[5]
 		conveyor.add_child(overload_emergency_visual)
 	if local_instrumentation_enabled:
 		instrumentation = MotionLocalInstrumentation.new()

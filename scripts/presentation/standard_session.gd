@@ -65,6 +65,10 @@ var _death_timer: Timer
 var auto_focus_pause_enabled: bool = true
 var hud: CohesionHUD
 @export var central_refund_review_enabled := false
+var game_feel_review_enabled := false
+var review_compressed_overload := false
+var review_takeoff := true
+var _review_condition_label: C2PixelText
 var pause_count: int = 0
 var death_reaction: StandardDeathReaction
 var _c2: C2Screen
@@ -89,6 +93,14 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	central_refund_review_enabled = central_refund_review_enabled or OS.has_feature("central_refund_review")
+	game_feel_review_enabled = game_feel_review_enabled or OS.has_feature("vm085_game_feel_review")
+	if game_feel_review_enabled:
+		central_refund_review_enabled = true
+		if OS.has_feature("web"):
+			review_compressed_overload = bool(JavaScriptBridge.eval(
+				"new URLSearchParams(location.search).get('pacing') === 'compressed'", true))
+			review_takeoff = not bool(JavaScriptBridge.eval(
+				"new URLSearchParams(location.search).get('takeoff') === 'off'", true))
 	if OS.has_feature("vm0813_double_jump"):
 		experimental_additional_air_jumps = 1
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -130,6 +142,15 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game_feel_review_enabled and state == State.MODE_SELECT and event is InputEventKey \
+			and event.pressed and not event.echo and (event.keycode == KEY_F6 or event.keycode == KEY_F7):
+		if event.keycode == KEY_F6:
+			review_compressed_overload = not review_compressed_overload
+		else:
+			review_takeoff = not review_takeoff
+		_refresh_review_condition_label()
+		get_viewport().set_input_as_handled()
+		return
 	# Escape is both the advertised Back key and a Pause binding. Resolve
 	# non-game navigation first so the Pause branch cannot consume ESC: BACK.
 	if (
@@ -223,6 +244,8 @@ func start_game() -> void:
 	game.clean_control_hint_duration = 0.0
 	game.local_instrumentation_enabled = false
 	game.overload_mode_enabled = current_mode == RunMode.OVERLOAD
+	game.compressed_overload_review = game_feel_review_enabled and review_compressed_overload
+	game.takeoff_review_enabled = game_feel_review_enabled and review_takeoff
 	game.vm081_presentation_enabled = overload_mode_available
 	if overload_mode_available:
 		game.build_id_override = (
@@ -307,13 +330,15 @@ func start_game() -> void:
 	hud.overload_survival_points_per_second = overload_survival_points_per_second
 	hud.overload_refund_points = overload_refund_points
 	hud.central_refund_enabled = central_refund_review_enabled
+	if game_feel_review_enabled and game.overload_mode_enabled:
+		hud.overload_review_condition = "B" if game.compressed_overload_review else "A"
 	_ui.add_child(hud)
 	if debug_intensity_review_enabled and current_mode == RunMode.OVERLOAD:
 		game.apply_overload_review_checkpoint(
 			debug_intensity_checkpoint_seconds,
 			debug_intensity_saturated_fixture
 		)
-	if _debug_records_disabled():
+	if _debug_records_disabled() and not game_feel_review_enabled:
 		var review_context := "STANDARD"
 		if current_mode == RunMode.OVERLOAD:
 			review_context = "%s %d SEC" % [
@@ -393,8 +418,21 @@ func show_mode_select() -> void:
 	)
 	_c2.wire_focus()
 	_create_mode_record_display()
+	if game_feel_review_enabled:
+		_review_condition_label = _add_centered_label(_c2, "", 576.0, 306.0, "small", 2, CREAM)
+		_refresh_review_condition_label()
 	standard.grab_focus()
 	_layout()
+
+
+func _refresh_review_condition_label() -> void:
+	_review_condition_label.text = "OVERLOAD %s   F6   TAKEOFF %s   F7   NO RECORDS" % [
+		"B: COMPRESSED" if review_compressed_overload else "A: CURRENT",
+		"ON" if review_takeoff else "OFF",
+	]
+	_review_condition_label.position.x = 576.0 - _review_condition_label.ink_width(
+		_review_condition_label.text, _review_condition_label.glyph_scale) * 0.5
+	_review_condition_label.queue_redraw()
 
 
 func _create_mode_record_display() -> void:
@@ -585,14 +623,18 @@ func movement_mode_name() -> String:
 
 func _debug_records_disabled() -> bool:
 	return (
-		debug_intensity_review_enabled
+		game_feel_review_enabled
+		or debug_intensity_review_enabled
 		or debug_movement_review_enabled
 		or experimental_additional_air_jumps > 0
 	)
 
 
 func _add_overload_result_details() -> void:
-	_add_pixel_label(_c2, "OVERLOAD", Vector2(80,68), "small", 2, GOLD)
+	var mode_title := "OVERLOAD"
+	if game_feel_review_enabled:
+		mode_title += " B" if game.compressed_overload_review else " A"
+	_add_pixel_label(_c2, mode_title, Vector2(80,68), "small", 2, GOLD)
 	_add_pixel_label(_c2, "R: RETRY", Vector2(76,577), "small", 2, INK)
 	_add_pixel_label(_c2, "ESC: MENU", Vector2(240,577), "small", 2, INK)
 	if _debug_records_disabled():

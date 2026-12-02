@@ -94,6 +94,8 @@ Per-task token counts and exact runtime model identity are not exposed to the pr
 
 | 2026-11-27 JST | Central Refund Arcade Punch review | ChatGPT Plus through Codex | gpt-6.2-sol; reasoning setting not exposed | Shared snapshot: 38% five-hour, 26% weekly used; task-only usage unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Work artifact inspection, Godot, tests, one Web review preset, Chrome captures, docs and isolated Git work. |
 
+| 2026-12-02 JST | VM-0.8.5 game feel and Overload pacing review | ChatGPT Plus through Codex | GPT-6.2 Sol requested; exact reasoning not exposed | Shared snapshot: 47% five-hour, 7% weekly used; task-only usage unavailable. | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot and Chrome QA, Work artifact inspection, one Web review target, and isolated GitHub branch only. |
+
 ## Paid API session fields
 
 For any approved paid API session, append an entry containing all fields the provider exposes:
