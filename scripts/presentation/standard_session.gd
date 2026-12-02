@@ -66,9 +66,14 @@ var auto_focus_pause_enabled: bool = true
 var hud: CohesionHUD
 @export var central_refund_review_enabled := false
 var game_feel_review_enabled := false
+var arcade_difficulty_review_enabled := false
+var review_arcade_standard := false
+var review_accelerated_overload := false
+var review_overload_max_time := 20
 var review_compressed_overload := false
 var review_takeoff := true
 var _review_condition_label: C2PixelText
+var _review_standard_label: C2PixelText
 var pause_count: int = 0
 var death_reaction: StandardDeathReaction
 var _c2: C2Screen
@@ -93,7 +98,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	central_refund_review_enabled = central_refund_review_enabled or OS.has_feature("central_refund_review")
-	game_feel_review_enabled = game_feel_review_enabled or OS.has_feature("vm085_game_feel_review")
+	arcade_difficulty_review_enabled = arcade_difficulty_review_enabled or OS.has_feature("vm086_arcade_review")
+	game_feel_review_enabled = game_feel_review_enabled or arcade_difficulty_review_enabled or OS.has_feature("vm085_game_feel_review")
 	if game_feel_review_enabled:
 		central_refund_review_enabled = true
 		if OS.has_feature("web"):
@@ -101,6 +107,15 @@ func _ready() -> void:
 				"new URLSearchParams(location.search).get('pacing') === 'compressed'", true))
 			review_takeoff = not bool(JavaScriptBridge.eval(
 				"new URLSearchParams(location.search).get('takeoff') === 'off'", true))
+			if arcade_difficulty_review_enabled:
+				review_arcade_standard = bool(JavaScriptBridge.eval(
+					"new URLSearchParams(location.search).get('standard') === 'escalating'", true))
+				review_accelerated_overload = bool(JavaScriptBridge.eval(
+					"new URLSearchParams(location.search).get('pacing') === 'accelerated'", true))
+				var max_parameter := str(JavaScriptBridge.eval(
+					"new URLSearchParams(location.search).get('max') || ''", true))
+				if max_parameter in ["15", "20", "30"]:
+					review_overload_max_time = int(max_parameter)
 	if OS.has_feature("vm0813_double_jump"):
 		experimental_additional_air_jumps = 1
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -143,11 +158,20 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if game_feel_review_enabled and state == State.MODE_SELECT and event is InputEventKey \
-			and event.pressed and not event.echo and (event.keycode == KEY_F6 or event.keycode == KEY_F7):
+			and event.pressed and not event.echo and (event.keycode in [KEY_F6, KEY_F7]
+			or (arcade_difficulty_review_enabled and event.keycode == KEY_F8)):
 		if event.keycode == KEY_F6:
-			review_compressed_overload = not review_compressed_overload
-		else:
+			if arcade_difficulty_review_enabled and review_compressed_overload:
+				review_compressed_overload = false
+				review_accelerated_overload = true
+			elif review_accelerated_overload:
+				review_accelerated_overload = false
+			else:
+				review_compressed_overload = not review_compressed_overload
+		elif event.keycode == KEY_F7:
 			review_takeoff = not review_takeoff
+		else:
+			review_arcade_standard = not review_arcade_standard
 		_refresh_review_condition_label()
 		get_viewport().set_input_as_handled()
 		return
@@ -245,6 +269,9 @@ func start_game() -> void:
 	game.local_instrumentation_enabled = false
 	game.overload_mode_enabled = current_mode == RunMode.OVERLOAD
 	game.compressed_overload_review = game_feel_review_enabled and review_compressed_overload
+	game.standard_arcade_review = arcade_difficulty_review_enabled and review_arcade_standard and not game.overload_mode_enabled
+	if arcade_difficulty_review_enabled and review_accelerated_overload and game.overload_mode_enabled:
+		game.accelerated_overload_max_time = review_overload_max_time
 	game.takeoff_review_enabled = game_feel_review_enabled and review_takeoff
 	game.vm081_presentation_enabled = overload_mode_available
 	if overload_mode_available:
@@ -295,12 +322,11 @@ func start_game() -> void:
 	collectible_director.ballistic_integrity_enabled = ballistic_integrity_enabled
 	collectible_director.refund_chute_enabled = refund_chute_enabled
 	collectible_director.refund_system_enabled = refund_system_enabled
-	# Overload is the mastery path and starts after Standard's teaching phase.
-	# Enter the accepted VM-0.7.3 event stream directly so an impossible static
-	# teaching placement cannot starve all later Refund Coin events under the
-	# intentionally higher opening pressure. Standard remains unchanged.
+	# High-pressure runs use the existing chute-based opening. The static
+	# teaching placement can otherwise block the entire Refund stream.
 	collectible_director.static_teaching_coin_enabled = (
 		refund_system_enabled and current_mode == RunMode.STANDARD
+		and not game.standard_arcade_review
 	)
 	collectible_director.coin_pressure_enabled = coin_pressure_enabled
 	collectible_director.performance_profiling_enabled = mobile_playability_enabled
@@ -331,7 +357,9 @@ func start_game() -> void:
 	hud.overload_refund_points = overload_refund_points
 	hud.central_refund_enabled = central_refund_review_enabled
 	if game_feel_review_enabled and game.overload_mode_enabled:
-		hud.overload_review_condition = "B" if game.compressed_overload_review else "A"
+		hud.overload_review_condition = _overload_condition()
+	if arcade_difficulty_review_enabled and not game.overload_mode_enabled:
+		hud.standard_review_condition = "B" if game.standard_arcade_review else "A"
 	_ui.add_child(hud)
 	if debug_intensity_review_enabled and current_mode == RunMode.OVERLOAD:
 		game.apply_overload_review_checkpoint(
@@ -420,12 +448,21 @@ func show_mode_select() -> void:
 	_create_mode_record_display()
 	if game_feel_review_enabled:
 		_review_condition_label = _add_centered_label(_c2, "", 576.0, 306.0, "small", 2, CREAM)
+		if arcade_difficulty_review_enabled:
+			_review_standard_label = _add_centered_label(_c2, "", 576.0, 281.0, "small", 2, CREAM)
 		_refresh_review_condition_label()
 	standard.grab_focus()
 	_layout()
 
 
 func _refresh_review_condition_label() -> void:
+	if arcade_difficulty_review_enabled:
+		_update_review_label(_review_standard_label, "STANDARD %s   F8   TAKEOFF %s   F7" % [
+			"B: ESCALATING" if review_arcade_standard else "A: CONTROL", "ON" if review_takeoff else "OFF",
+		])
+		var overload_text := {"A": "A: CURRENT", "B": "B: COMPRESSED", "C": "C: MAX %dS" % review_overload_max_time}
+		_update_review_label(_review_condition_label, "OVERLOAD %s   F6   NO RECORDS" % overload_text[_overload_condition()])
+		return
 	_review_condition_label.text = "OVERLOAD %s   F6   TAKEOFF %s   F7   NO RECORDS" % [
 		"B: COMPRESSED" if review_compressed_overload else "A: CURRENT",
 		"ON" if review_takeoff else "OFF",
@@ -433,6 +470,18 @@ func _refresh_review_condition_label() -> void:
 	_review_condition_label.position.x = 576.0 - _review_condition_label.ink_width(
 		_review_condition_label.text, _review_condition_label.glyph_scale) * 0.5
 	_review_condition_label.queue_redraw()
+
+
+func _update_review_label(label: C2PixelText, line: String) -> void:
+	label.text = line
+	label.position.x = 576.0 - label.ink_width(line, label.glyph_scale) * 0.5
+	label.queue_redraw()
+
+
+func _overload_condition() -> String:
+	if arcade_difficulty_review_enabled and review_accelerated_overload:
+		return "C"
+	return "B" if review_compressed_overload else "A"
 
 
 func _create_mode_record_display() -> void:
@@ -593,7 +642,10 @@ func _show_results(score: int, survived: bool) -> void:
 			label.glyph_scale = scale_value
 			label.position = Vector2(item[1]-floorf(label.ink_width(label.text,scale_value)/2),291)
 		if _debug_records_disabled():
-			_add_centered_label(_c2, "EXPERIMENT - RECORDS DISABLED", 576.0, 218.0, "small", 1, GOLD)
+			var notice := "EXPERIMENT - RECORDS DISABLED"
+			if arcade_difficulty_review_enabled:
+				notice = ("STANDARD B" if game.standard_arcade_review else "STANDARD A") + " - RECORDS DISABLED"
+			_add_centered_label(_c2, notice, 576.0, 218.0, "small", 1, GOLD)
 	var retry := _c2.add_button("retry", "RETRY", Rect2(336,472,280,70), start_game, true)
 	_c2.add_button("menu", "MENU", Rect2(644,478,144,64), _confirmed(show_menu))
 	_add_volume_sliders(_c2, Vector2(790.0, 538.0))
@@ -633,7 +685,7 @@ func _debug_records_disabled() -> bool:
 func _add_overload_result_details() -> void:
 	var mode_title := "OVERLOAD"
 	if game_feel_review_enabled:
-		mode_title += " B" if game.compressed_overload_review else " A"
+		mode_title += " " + _overload_condition()
 	_add_pixel_label(_c2, mode_title, Vector2(80,68), "small", 2, GOLD)
 	_add_pixel_label(_c2, "R: RETRY", Vector2(76,577), "small", 2, INK)
 	_add_pixel_label(_c2, "ESC: MENU", Vector2(240,577), "small", 2, INK)

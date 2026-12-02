@@ -20,6 +20,7 @@ const RED_LIGHT := Color("d53f4f")
 @export var maximum_vibration_frequency_hz: float = 8.0
 
 var conveyor: ConveyorPrototype
+var follow_pressure_curve := false
 var background_drop_director: MotionBackgroundDropDirector
 var current_stage: int = Stage.UNSTABLE
 var maximum_stage_reached: int = Stage.UNSTABLE
@@ -71,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func stage_at(time_seconds: float) -> int:
+	if follow_pressure_curve and is_instance_valid(conveyor):
+		return conveyor.overload_phase_at(time_seconds)
 	if time_seconds >= maximum_threshold_seconds:
 		return Stage.MAX
 	if time_seconds >= catastrophic_threshold_seconds:

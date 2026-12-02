@@ -142,6 +142,8 @@ var sweeper_altitude: float = 518.0
 @export var overload_starting_equivalent_seconds: float = 60.0
 @export var overload_maximum_intensity_time: float = 60.0
 @export var overload_curve_times := PackedFloat32Array([0.0, 10.0, 20.0, 30.0, 45.0, 60.0])
+# Optional sparse schedule: curve points refer to existing difficulty rows.
+var overload_curve_phase_ids := PackedInt32Array()
 @export var overload_conveyor_multipliers := PackedFloat32Array([1.25, 1.34, 1.42, 1.50, 1.65, 1.82])
 @export var overload_sweeper_multipliers := PackedFloat32Array([1.15, 1.25, 1.35, 1.45, 1.55, 1.60])
 @export var overload_hazard_multipliers := PackedFloat32Array([1.12, 1.25, 1.35, 1.45, 1.52, 1.58])
@@ -501,8 +503,12 @@ func overload_phase_at(time_seconds: float) -> int:
 	var phase := 0
 	for index in overload_curve_times.size():
 		if time_seconds + 0.0001 >= overload_curve_times[index]:
-			phase = index
+			phase = _overload_curve_phase_id(index)
 	return phase
+
+
+func _overload_curve_phase_id(index: int) -> int:
+	return index if overload_curve_phase_ids.is_empty() else overload_curve_phase_ids[index]
 
 
 func maximum_active_sweepers_at(time_seconds: float) -> int:
@@ -545,11 +551,14 @@ func _overload_curve_value(values: PackedFloat32Array, time_seconds: float) -> f
 		return 0.0
 	if values.size() == 1:
 		return values[0]
-	if overload_curve_times.size() != values.size():
+	if (
+		(overload_curve_phase_ids.is_empty() and overload_curve_times.size() != values.size())
+		or (not overload_curve_phase_ids.is_empty() and overload_curve_times.size() != overload_curve_phase_ids.size())
+	):
 		push_error("Overload curve times and values must have matching sizes")
 		return values[0]
 	var capped_time := clampf(time_seconds, overload_curve_times[0], overload_curve_times[-1])
-	for upper_index in range(1, values.size()):
+	for upper_index in range(1, overload_curve_times.size()):
 		if capped_time <= overload_curve_times[upper_index]:
 			var lower_index := upper_index - 1
 			var weight := inverse_lerp(
@@ -557,7 +566,7 @@ func _overload_curve_value(values: PackedFloat32Array, time_seconds: float) -> f
 				overload_curve_times[upper_index],
 				capped_time
 			)
-			return lerpf(values[lower_index], values[upper_index], weight)
+			return lerpf(values[_overload_curve_phase_id(lower_index)], values[_overload_curve_phase_id(upper_index)], weight)
 	return values[-1]
 
 

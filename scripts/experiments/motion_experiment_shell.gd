@@ -26,6 +26,8 @@ const CONVEYOR_PRODUCT_SCENE := preload("res://scenes/hazards/conveyor_product.t
 @export var local_instrumentation_enabled: bool = true
 @export var overload_mode_enabled: bool = false
 var compressed_overload_review := false
+var standard_arcade_review := false
+var accelerated_overload_max_time := 0
 var takeoff_review_enabled := false
 @export var vm081_presentation_enabled: bool = false
 
@@ -137,8 +139,21 @@ func _update_contained_viewport() -> void:
 
 func _build_variant() -> void:
 	conveyor = CONVEYOR_SCENE.instantiate() as ConveyorPrototype
-	conveyor.overload_mode_enabled = overload_mode_enabled
-	if overload_mode_enabled and compressed_overload_review:
+	# Pressure and session mode are separate: Standard B uses the same
+	# director, reservations and validators without adopting endless scoring.
+	conveyor.overload_mode_enabled = overload_mode_enabled or standard_arcade_review
+	var accelerated := overload_mode_enabled and accelerated_overload_max_time in [15, 20, 30]
+	var compressed := standard_arcade_review or (overload_mode_enabled and compressed_overload_review)
+	if accelerated:
+		conveyor.overload_curve_times = PackedFloat32Array([0, 5, 10, accelerated_overload_max_time])
+		conveyor.overload_curve_phase_ids = PackedInt32Array([0, 2, 4, 5])
+		# SEVERE capabilities arrive with CATASTROPHIC, the first included
+		# phase at or above the original gate. MAX keeps the original caps.
+		conveyor.overload_d3_sweeper_overlap_threshold = 10.0
+		conveyor.overload_multi_falling_threshold = 10.0
+		conveyor.overload_multi_sweeper_threshold = 10.0
+		conveyor.overload_maximum_intensity_time = accelerated_overload_max_time
+	elif compressed:
 		conveyor.overload_curve_times = PackedFloat32Array([0, 5, 10, 15, 25, 40])
 		conveyor.overload_d3_sweeper_overlap_threshold = conveyor.overload_curve_times[3]
 		conveyor.overload_multi_falling_threshold = conveyor.overload_curve_times[3]
@@ -146,6 +161,7 @@ func _build_variant() -> void:
 		conveyor.overload_maximum_intensity_time = conveyor.overload_curve_times[5]
 	var round_controller := conveyor.get_node("RoundController") as FixedRoundController
 	round_controller.fixed_round_enabled = not overload_mode_enabled
+	round_controller.use_active_physics_clock = standard_arcade_review
 	if vis02_runtime_art_enabled:
 		conveyor.product_falling_collision_size = vis02_falling_collision_size
 	elif vis03_runtime_art_enabled:
@@ -166,7 +182,7 @@ func _build_variant() -> void:
 	if variant_id == "D3":
 		background_drop_director = MotionBackgroundDropDirector.new()
 		background_drop_director.name = "BackgroundDropDirector"
-		background_drop_director.endless_schedule_enabled = overload_mode_enabled
+		background_drop_director.endless_schedule_enabled = conveyor.overload_mode_enabled
 		conveyor.add_child(background_drop_director)
 	if (
 		v2_runtime_art_enabled
@@ -191,19 +207,13 @@ func _build_variant() -> void:
 		v2_visual_integration.debug_overlay_enabled = v2_debug_overlay_enabled
 		v2_visual_integration.debug_overlay_toggle_allowed = debug_overlay_toggle_allowed
 		conveyor.add_child(v2_visual_integration)
-	if overload_mode_enabled and vm081_presentation_enabled:
+	if conveyor.overload_mode_enabled and vm081_presentation_enabled:
 		overload_emergency_visual = OVERLOAD_EMERGENCY_VISUAL.new()
 		overload_emergency_visual.name = "OverloadEmergencyVisual"
 		overload_emergency_visual.conveyor = conveyor
 		overload_emergency_visual.background_drop_director = background_drop_director
 		overload_emergency_visual.debug_stage_keys_enabled = debug_overlay_toggle_allowed
-		if compressed_overload_review:
-			var times := conveyor.overload_curve_times
-			overload_emergency_visual.warning_threshold_seconds = times[1]
-			overload_emergency_visual.critical_threshold_seconds = times[2]
-			overload_emergency_visual.severe_threshold_seconds = times[3]
-			overload_emergency_visual.catastrophic_threshold_seconds = times[4]
-			overload_emergency_visual.maximum_threshold_seconds = times[5]
+		overload_emergency_visual.follow_pressure_curve = compressed or accelerated
 		conveyor.add_child(overload_emergency_visual)
 	if local_instrumentation_enabled:
 		instrumentation = MotionLocalInstrumentation.new()

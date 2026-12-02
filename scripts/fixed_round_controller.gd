@@ -19,6 +19,7 @@ enum CountdownUrgency {
 
 @export var fixed_round_enabled: bool = true
 @export var round_duration: float = 60.0
+var use_active_physics_clock := false
 
 @export_category("Countdown Readability")
 @export var mild_urgency_threshold: float = 30.0
@@ -55,12 +56,15 @@ var _pulse_target_scale: float = 1.0
 
 
 func _ready() -> void:
+	set_physics_process(use_active_physics_clock and fixed_round_enabled)
 	round_time_remaining = maxf(round_duration, 0.0)
 	_conveyor.external_timer_display_enabled = fixed_round_enabled
 	_conveyor.player_died.connect(_on_player_died)
 	if fixed_round_enabled:
 		_reset_countdown_visuals()
 		_update_timer_label(false, round_time_remaining)
+		if use_active_physics_clock:
+			set_process(false)
 	else:
 		set_process(false)
 
@@ -68,8 +72,22 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not fixed_round_enabled or round_state != RoundState.RUNNING:
 		return
+	_advance_countdown(maxf(round_time_remaining - delta, 0.0), delta)
+
+
+func _physics_process(delta: float) -> void:
+	if not use_active_physics_clock or not fixed_round_enabled or round_state != RoundState.RUNNING:
+		return
+	var remaining := maxf(round_duration - _conveyor.survival_time, 0.0)
+	if remaining < 0.000001:
+		remaining = 0.0
+		_conveyor.survival_time = round_duration
+	_advance_countdown(remaining, delta)
+
+
+func _advance_countdown(remaining: float, delta: float) -> void:
 	var previous_time := round_time_remaining
-	round_time_remaining = maxf(round_time_remaining - delta, 0.0)
+	round_time_remaining = remaining
 	_update_timer_label(true, previous_time)
 	if round_time_remaining <= 0.0:
 		_complete_round()

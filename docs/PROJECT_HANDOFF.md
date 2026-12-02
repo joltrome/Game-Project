@@ -11,10 +11,10 @@ facts after an accepted milestone; do not append duplicate state snapshots.
 - Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
   `f12c75758d5224a3b30607d7e51734a30c47a271`
 - Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Isolated candidate: **VM-0.8.5 — Game Feel Foundation & Overload Pacing**
-  on `review/vm-0.8.5-game-feel`, from Arcade Punch B (`3c18546`).
-- Candidate report: `docs/vm085-game-feel.md`.
-- Candidate build: `builds/VM-0.8.5-GAME-FEEL-REVIEW/index.html`.
+- Isolated candidate: **VM-0.8.6 — Arcade Difficulty Rebalance**
+  on `review/vm-0.8.6-arcade-difficulty`, from VM-0.8.5 (`acda6ee`).
+- Candidate report: `docs/vm086-arcade-difficulty.md`.
+- Candidate build: `builds/VM-0.8.6-ARCADE-DIFFICULTY-REVIEW/index.html`.
 - VM-0.8.3 Encounter Flow remains separately preserved at `3044658`; its
   authored scheduling is not part of this build.
 - Product direction: the conveyor game is primary. Standard remains an
@@ -104,9 +104,9 @@ Portrait shows `ROTATE DEVICE`.
 - Founder found live Arcade Punch B satisfying and readable even in quick
   succession and in Overload. Takeoff looked more expressive in Work's
   preview; neither new landing treatment showed a clear improvement.
-- Founder found Standard easy and Overload more dynamic but initially too
-  slow, becoming substantially challenging around 40 seconds. Familiarity
-  may contribute; Standard is not retuned.
+- In VM-0.8.5 live play the founder could not meaningfully distinguish
+  takeoff on/off, preferred higher difficulty, and found Standard easy
+  and Overload slow to engage. Familiarity may contribute.
 
 - Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
   enabled apparent chute camping, and the one opening did not sustain
@@ -130,8 +130,8 @@ Portrait shows `ROTATE DEVICE`.
 
 ## Current Hypotheses
 
-- Compressed phase thresholds may move readable Overload pressure forward
-  without making individual hazards or MAX harder.
+- A harder fixed 60s shift and accelerated Overload may reward mastery and
+  voluntary retries. Difficulty, fairness and enjoyment are separate.
 
 - Recurring optional routes may make terrain relevant; Double 65 may add
   recovery without bypassing the same routes as Double 100.
@@ -157,7 +157,19 @@ Portrait shows `ROTATE DEVICE`.
   preserving real records through explicit debug-run isolation.
 - Success still depends on unprompted voluntary Retry and score competition.
 
-## VM-0.8.5 Decisions and Candidate Result
+## VM-0.8.6 Decision and Candidate Result
+
+- **Decision:** Preserve Arcade Punch B; leave the takeoff benefit unvalidated
+  and retain its toggle. Change neither landing, scoring, nor production defaults.
+- **Result:** Standard B reuses Overload B's 0/5/10/15/25/40 pressure with a
+  fixed 60-second shift; Overload C uses phase IDs 0/2/4/5 at 0/5/10/20.
+  Both preserve warnings and MAX values; all review conditions are record-disabled.
+- **Result:** In the matched probe Standard A/B committed 25/66 patterns,
+  Overload A/B/C 44/66/84. Standard B's first threat was later (5.23s vs 1.00s);
+  C delivered more opening overlap while retaining the shared Overload start.
+  Human fairness, score opportunities and voluntary Retry remain untested.
+
+## Preserved VM-0.8.5 Result
 
 - **Decision:** Prefer Arcade Punch B; implement approved takeoff only, defer
   belt and moving-can landings. Keep production Single Jump, Standard
@@ -281,7 +293,7 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Compare takeoff on/off in Standard, then alternate Current/Compressed
-Overload with takeoff held constant. Bring desktop and physical-phone
-readability, first sustained pressure and response-window observations
-to Startup Lab before merging, publishing, or expanding the work.
+Keep takeoff fixed. Alternate Standard A/B and compare the opening and
+final 20 seconds. Compare Overload A/B/C at the primary 20s MAX onset.
+Bring first sustained pressure, understandable deaths, Refund pursuit
+and voluntary Retry evidence to Startup Lab before changing defaults.

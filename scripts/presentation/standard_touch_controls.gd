@@ -511,7 +511,10 @@ func _layout_central_companions() -> void:
 	_place_companion(0, overload, score_caption, overload_hud.score_text.text,
 		Vector2(left if wings else left + gap * 0.19, top + (64.0 if wings else 8.0) * _host_per_css.y),
 		120.0 if wings else gap * 0.30 / _host_per_css.x, CREAM)
-	_place_companion(1, true, "SURVIVAL" if overload else "TIME", overload_hud.timer_text.text,
+	var time_caption := "SURVIVAL" if overload else "TIME"
+	if not overload_hud.standard_review_condition.is_empty():
+		time_caption += " " + overload_hud.standard_review_condition
+	_place_companion(1, true, time_caption, overload_hud.timer_text.text,
 		Vector2(left if wings else left + gap * 0.70, top + (132.0 if wings else 8.0) * _host_per_css.y),
 		120.0 if wings else gap * 0.30 / _host_per_css.x, overload_hud.timer_text.color)
 
