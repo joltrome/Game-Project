@@ -4,18 +4,20 @@ This backlog records ideas without granting implementation approval. Evidence, h
 
 ## Postponed
 
-- **VM-0.9.0 follow-up:** Work owns audiovisual escalation exploration.
-  Five-second opening, sustained MAX legibility and provisional takeoff
-  remain review questions, not permission to tune or add effects.
+- **Current freeze — VM-0.9.0:** Founder review, physical-phone acceptance
+  and external playtesting are pending. Work's Stage 3 audiovisual concepts
+  are not approved for implementation. Five-second opening, sustained MAX
+  legibility and provisional takeoff are review questions, not permission
+  to tune. Double Jump and earlier traversal tests are not review gates.
 
-- **VM-0.8.1.2 founder follow-up:** Do not tune the 0/10/20/30/45/60 terminal
-  curve, three-Sweeper/three-product MAX caps, 85% Overload conveyor cap,
-  Overload-specific response solver, D3 coexistence rule, 112-attempt coin
-  planning budget, emergency visuals or 100/250 Score weights from automated
-  pressure alone. Use CLEAN/SATURATED review plus natural founder and
-  experienced-player runs. Record seconds survived after entering MAX, readable
-  versus unexplained deaths, cue-stack comprehension, actual response
-  feasibility, voluntary Retry and physical-phone behavior.
+- **Historical VM-0.8.1.2 review (not an active task):** The review used a
+  0/10/20/30/45/60 terminal curve, three-Sweeper/three-product MAX caps,
+  85% conveyor cap, Overload response solver, D3 coexistence, 112-attempt
+  coin planning budget, emergency visuals and 100/250 Score weights.
+  It prohibited tuning from automated pressure alone. CLEAN/SATURATED review covered survival
+  after MAX, death readability, cue comprehension, response feasibility,
+  voluntary Retry and physical-phone behavior. VM-0.9.0 does not require
+  reopening those review builds.
 
 - **Permanent Overload-tuning rule:** Configured intensity multipliers are not
   sufficient evidence of effective difficulty. Any future change must measure
@@ -26,22 +28,22 @@ This backlog records ideas without granting implementation approval. Evidence, h
 - **Electrical SFX for Overload:** The VM-0.8.1 visual short deliberately reuses no generated or sourced electrical audio. Consider charge/travel/death/clear cues only after founder review confirms the visual warning and hazard identity. Risk: audio can mask an insufficient 200 ms visual warning or add fatigue during frequent late-run sweeps.
 
 - **Refund Chute camping and destination-pressure experiment:** New playtest evidence indicates a repeatable scoring pattern: camp below the single Refund Chute, wait for an ejection, chase it, then return below the chute. Status: observed risk, not a VM-0.7.2 task. The next approved investigation, if Startup Lab authorizes it, should retain one chute while testing player-relative destination pressure and greater meaningful trajectory/landing variation. Do not change targeting during the mobile-deck milestone, and do not add a second chute before the one-chute experiment is evaluated.
-- **Standard difficulty and Endless/Overload:** Experienced-player reports that Standard can feel easy, rapid high coin collection, and a suggestion for endless survival are not approval to retune Standard. Keep the current 60-second difficulty frozen until fresh evidence isolates the reward-topology issue. Endless/Overload remains a separate future mode question, not part of VM-0.7.2.
-- **Mobile side-wing controls:** Work explored side-wing controls, but the founder selected the dedicated bottom arcade deck for the first physical review. Keep side wings only as a fallback if physical-phone testing shows that the bottom deck makes the 16:9 gameplay monitor or technician unacceptably small.
+- **Historical Standard difficulty and Endless/Overload:** Experienced-player reports that Standard felt easy and suggestions for endless survival informed later review. VM-0.9.0 already includes the escalating 60-second Standard and separate endless Overload. No further tuning or separate mode is approved.
+- **Mobile side-wing controls (historical proposal):** The first review favored the bottom deck and considered side wings a fallback. VM-0.9.0 already selects between deck and wings by viewport geometry; both await physical-phone acceptance.
 - **Standard late-run difficulty review:** The founder's extensive mastery exposure makes Standard feel easy, but this is not fresh-player evidence. VM-0.7.0 deliberately preserves every difficulty value. Review late-run difficulty only after external players provide repeated evidence about completion, deaths, perceived fairness and score pursuit; do not infer a tuning requirement from founder performance alone.
 - **Next major scoring experiment if needed — Hazard-Earned Ballistic Refund Coins:** Hypothesis: a successful hazard interaction could cause the machine to eject a ballistic Refund Coin, coupling skillful avoidance to a prediction/interception opportunity. Possible triggers include successful product evasion, jumping or avoiding dangerous products, and surviving compound hazards. This remains explicitly unimplemented after VM-0.7.0: its ballistic launches are still time-generated. Reconsider only after fresh-player review of the consolidated Refund System. Major risks are over-rewarding one avoidance action, making jump dominant, distorting survival priorities, or making score cause-and-effect less legible.
-- **Overload Mode:** Possible separate veteran/mastery mode where Refund Coins add time while the machine escalates toward a visually explicit overload. Experienced players solving Standard after many runs is not evidence for making first-time Standard harder. This mode changes coins from optional score temptation into a survival resource, so it must not replace or modify Standard Mode without a separate hypothesis and playtest.
+- **Historical time-extending Overload concept:** A proposed variant made Refund Coins add time. This was not adopted: VM-0.9.0 Overload is endless and Refunds contribute to Score, not survival time.
 - **Can-platform bonus routes:** Possible high Refund Coin routes that are comfortably reachable only by using a landed product as a platform. This may deepen scoring decisions, but it creates hazard-state-dependent reachability and is not part of the final Standard coin micro-pass.
 - **Time bonuses for coins:** Do not add time to Standard Mode coins. Revisit only inside a separately approved Overload Mode experiment.
 - **Prototype A machine-jam event:** Preserve the frozen arena as a possible short event inside the conveyor game. Do not implement it yet.
 - **Moving-height Sweeper Arms:** Reconsider only if new playtest evidence identifies a specific decision or fairness problem the current fixed height cannot address.
 - **Additional can sizes and speeds:** Reconsider only after the single collectible experiment and further conveyor testing; do not add variants as content volume alone.
 - **Additional platforms:** Reconsider only if evidence shows a missing terrain decision that existing landed cans cannot provide.
-- **Distinct Refund Coin pickup sound:** First future audio task once an audio pipeline is explicitly approved; do not add an audio system solely for VM-0.4.3.
+- **Distinct Refund Coin pickup sound (implemented):** The original VM-0.4.3 suggestion is historical. VM-0.9.0 retains the existing pickup SFX; no replacement or new audio is approved.
 - **Overdrive after standard completion:** Possible post-60-second option; do not implement until the fixed-round result and desired continuation behavior are reviewed.
-- **Separate Endless mode:** Possible future selectable mode; do not implement as an automatic continuation or before mode scope is approved.
+- **Separate Endless mode (historical proposal):** VM-0.9.0 already has selectable endless Overload. No additional endless mode or automatic continuation is approved.
 - **Harder fixed-duration tiers:** Possible future difficulty structure; do not add until the standard 60-second baseline is externally tested.
-- **Local personal-best tracking:** Possible local-only replay aid; do not implement until score behavior is validated and persistence is explicitly approved.
+- **Local personal-best tracking (implemented):** VM-0.9.0 stores independent, versioned Standard and Overload records. No further persistence features are approved.
 - **Right-side VEND ELEVATOR visual revision:** VIS-03 preserves the current schematic elevator because it does not block the runtime review. Revisit only after Startup Lab evaluates the integrated rack/warning candidate; do not change its gameplay source, geometry, timing, or collision while addressing visual coherence.
 
 ## Rejected for the current direction

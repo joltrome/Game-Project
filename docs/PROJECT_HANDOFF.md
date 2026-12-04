@@ -3,31 +3,37 @@
 This is the durable cross-session source of truth. Replace stale current-state
 facts after an accepted milestone; do not append duplicate state snapshots.
 
-## Current Accepted Baseline
+## Current Candidate and Authorization — 2026-12-04
 
-- Accepted implementation: **VM-0.8.0 — Overload Mode**
-- Branch: `release/vm-0.8.0-overload`
-- Accepted HEAD: `dcc450a974c4c0a081910d23e252dbf47f29c1f0`
-- Standard/mobile reference: **VM-0.7.4 Responsive Mobile Cabinet** at
-  `f12c75758d5224a3b30607d7e51734a30c47a271`
-- Current accepted build: `builds/VM-0.8.0-OVERLOAD.zip`
-- Founder-accepted external-validation candidate: **VM-0.9.0**, on
-  `release-candidate/vm-0.9.0-external-playtest`, from VM-0.8.6 (`10e07fc`).
+- **VM-0.9.0** on `release-candidate/vm-0.9.0-external-playtest`.
+  Playable build source: `df64bbc`, from VM-0.8.6 (`10e07fc`).
+  Founder feedback accepted the VM-0.8.6 gameplay direction for external
+  validation; review of the consolidated VM-0.9.0 build is still pending.
 - Candidate report: `docs/vm090-external-playtest.md`.
 - Candidate build: `builds/VM-0.9.0-EXTERNAL-PLAYTEST/index.html`
   and `builds/VM-0.9.0-EXTERNAL-PLAYTEST-web.zip`.
 - VM-0.8.3 Encounter Flow remains separately preserved at `3044658`; its
   authored scheduling is not part of this build.
-- Product direction: a demanding 60-second Standard shift and a separate
-  accelerated veteran/mastery Overload. External validation is pending.
+- Pending: VM-0.9.0 founder review, physical-phone acceptance, and external
+  playtesting. Gameplay experimentation is frozen pending external validation.
+- Work's Stage 3 audiovisual concepts are research only, not approved for
+  implementation. Await Startup Lab authorization before any implementation,
+  tuning, merge, or publication.
 
 ## Current Game
 
 The player is a tiny technician trapped inside the malfunctioning VENTASTIC
 vending machine. Move with A/D or Left/Right, jump with Space, restart with R,
-and use the production Pause control. Standard ends after 60 seconds. Overload
-continues until death, uses the existing systems at higher bounded intensity,
-and records survival and Refund performance locally.
+and use the production Pause control. **Single Jump** is selected. **Arcade
+Punch B** is accepted. The candidate includes the **provisional takeoff**
+treatment; its perceptual benefit is unconfirmed.
+
+- **Standard:** UNSTABLE 0s, WARNING 5s, CRITICAL 10s, SEVERE 15s,
+  CATASTROPHIC 25s, MAX 40s. Ends at exactly 60 active seconds.
+- **Overload:** UNSTABLE 0s, CRITICAL 5s, CATASTROPHIC 10s, MAX 20s.
+  Skips WARNING and SEVERE; continues at MAX until death.
+- Local records remain separate by mode. Standard uses Refund count;
+  Overload uses `floor(100 × active seconds) + 250 × Refunds`.
 
 Desktop uses the full production presentation with no fake mobile controls.
 Landscape mobile preserves a fixed 1152×648, 16:9 internal game: near-16:9 uses
@@ -48,8 +54,8 @@ Portrait shows `ROTATE DEVICE`.
   exactly-once collection, can support, and current placement safety.
 - Existing horizontal Sweeper/carriage mechanics: 96×28 collider, y=518,
   left-to-right path, offscreen spawn, 200 ms warning, speed curves, live exit,
-  clearance, collision, and death behavior. VM-0.8.1 may replace its visual
-  presentation with the approved electrical short only; mechanics remain frozen.
+  clearance, collision, and death behavior. The candidate retains the existing
+  electrical short presentation; no additional effects are approved.
 - Prototype A and D2 remain preserved historical comparison/fallback scenes.
 
 ## Accepted Visual / UI Rules
@@ -97,8 +103,7 @@ Portrait shows `ROTATE DEVICE`.
   confirmation, impact death, and Standard completion. OUT is intentionally
   silent. `WarningSound1.wav` is preserved but excluded from runtime.
 - Music/SFX have independent persistent 0–100% controls.
-- Electrical charge/travel/death/clear sounds are deferred. Do not source or
-  generate them during VM-0.8.1.
+- Electrical charge/travel/death/clear sounds remain deferred.
 
 ## Latest Playtest Evidence
 
@@ -114,12 +119,14 @@ Portrait shows `ROTATE DEVICE`.
   takeoff on/off, preferred higher difficulty, and found Standard easy
   and Overload slow to engage. Familiarity may contribute.
 
+### Historical playtest evidence (not current authorization)
+
 - Founder VM-0.8.2: full Double Jump bypassed the can landing, felt floaty,
   enabled apparent chute camping, and the one opening did not sustain
   traversal decisions.
 - 2026-11-26 founder review: Double Jump felt more dynamic but somewhat
   floaty; nearly everything it enabled was already possible with Single Jump,
-  and play still felt repetitive. No permanent movement decision was made.
+  and play still felt repetitive. No movement was adopted in that review.
 - External tests selected the conveyor over the vertical-only arena and showed
   voluntary restarts plus meaningful survival-versus-Refund risk taking.
 - Experienced-player feedback asks why Standard stops at 60 seconds and reports
@@ -129,28 +136,30 @@ Portrait shows `ROTATE DEVICE`.
 - Players did not understand the horizontal carriage as a grabber.
 - Founder VM-0.8.1.2 review found the persistent Best records visually
   unreadable over machine artwork, especially on mobile, and described movement
-  as restrictive. This authorizes the isolated correction/experiment, not
-  permanent Double-Jump adoption.
-- These are qualitative product signals, not evidence that Standard should be
-  retuned or that VM-0.8.1's proposed difficulty/score weights are validated.
+  as restrictive. That review authorized the then-isolated experiment only.
 
-## Current Hypotheses
+## Current Validation Questions
 
 - A harder fixed 60s shift and accelerated Overload may reward mastery and
-  voluntary retries. Difficulty, fairness and enjoyment are separate.
+  voluntary retries. Observe difficulty, fairness and enjoyment separately.
+- Check first-time comprehension of OUT and Refunds, readable death causes,
+  voluntary Retry, and the experience of the roughly five-second opening.
+- Physical-phone readability and controls remain acceptance checks. Takeoff
+  remains provisional; neither its tuning nor new effects are authorized.
+
+## Historical Hypotheses (closed or deferred; not review gates)
 
 - Recurring optional routes may make terrain relevant; Double 65 may add
   recovery without bypassing the same routes as Double 100.
 - Optional vertical Refund routes may give the existing jump and landed cans
-  meaning. Compare Single and Double on the same authored opening before
-  attributing any improvement to the extra jump.
+  meaning. The experiment compared Single and Double on the same authored
+  opening to isolate the extra jump.
 - Exactly one extra airborne jump may improve recovery and agency in late
   Overload without trivializing electrical threats, landed-can terrain, Refund
-  choices or MAX pressure. Easier or smoother feel alone is not adoption
-  evidence; this requires controlled founder comparison.
+  choices or MAX pressure. No Double Jump adoption followed.
 - Terminal Overload escalation may create genuine mastery pressure while each
-  committed combination retains at least one validated response. MAX begins at
-  60 seconds and is no longer intended to preserve a comfortable equilibrium.
+  committed combination retains at least one validated response. That older
+  Overload curve began MAX at 60 seconds, not the VM-0.9.0 schedule.
 - Combined Score `floor(100 × active survival seconds) + 250 × Refunds` may
   provide one comparable result; both weights remain experimental.
 - A dense traveling electrical short on the unchanged 96×28 danger envelope may
@@ -161,7 +170,6 @@ Portrait shows `ROTATE DEVICE`.
   create distinct mastery pressure without speed-only tuning or a new hazard.
 - Real checkpoint review may reduce tuning time and founder-survival bias while
   preserving real records through explicit debug-run isolation.
-- Success still depends on unprompted voluntary Retry and score competition.
 
 ## VM-0.9.0 Decision and Candidate Result
 
@@ -172,7 +180,9 @@ Portrait shows `ROTATE DEVICE`.
   cause/time on results. Browser reload verified for both modes. Physical
   phone and uncoached external testing are pending.
 
-## Preserved VM-0.8.6 Result
+## Historical Experiment Record (not current instructions)
+
+### Preserved VM-0.8.6 Result
 
 - **Decision:** Preserve Arcade Punch B; leave the takeoff benefit unvalidated
   and retain its toggle. Change neither landing, scoring, nor production defaults.
@@ -184,7 +194,7 @@ Portrait shows `ROTATE DEVICE`.
   C delivered more opening overlap while retaining the shared Overload start.
   Human fairness, score opportunities and voluntary Retry remain untested.
 
-## Preserved VM-0.8.5 Result
+### Preserved VM-0.8.5 Result
 
 - **Decision:** Prefer Arcade Punch B; implement approved takeoff only, defer
   belt and moving-can landings. Keep production Single Jump, Standard
@@ -199,7 +209,7 @@ Portrait shows `ROTATE DEVICE`.
 - **Authoritative spec:** `/Users/jeromenicholaz/.codex/.chatgpt-projects/g-p-6a620f9598f48191b1f5f1a94286b5cd/artifacts/vm0821_game_feel/study.md` and companion `index.html`/`compare.mp4`.
 - **Takeoff spec:** `/Users/jeromenicholaz/.codex/.chatgpt-projects/g-p-6a620f9598f48191b1f5f1a94286b5cd/artifacts/game_feel_stage2/HANDOFF.md` and companion `takeoff.mp4`.
 
-## Preserved VM-0.8.2.1 Result
+### Preserved VM-0.8.2.1 Result
 
 - **Decision:** Remove the unintended right-wall perch while retaining the
   x760 control band. Keep all three movement settings experimental.
@@ -210,7 +220,7 @@ Portrait shows `ROTATE DEVICE`.
   and local run counters with writes disabled. Measured envelopes and real
   moving-can pickup tests guide placement; live fairness remains unverified.
 
-## Preserved VM-0.8.2 Result
+### Preserved VM-0.8.2 Result
 
 - **Decision:** Keep Double Jump experimental. Test a few authored vertical
   pickups in a development scene; freeze Standard/Overload and defer the
@@ -222,7 +232,7 @@ Portrait shows `ROTATE DEVICE`.
   by jumping from the can with Single, or by staying airborne with Double.
   This does not validate natural generation or engagement.
 
-## Preserved VM-0.8.1.3 Candidate
+### Preserved VM-0.8.1.3 Candidate
 
 - Mode Select places each persistent Best directly beneath its own authored
   mode button on the cream control surface. Standard zero is explicit and
@@ -263,23 +273,23 @@ Portrait shows `ROTATE DEVICE`.
   five simultaneous threats, versus 76/76/8/92.5%/four at 45 seconds.
 - The review helper selects 0/10/20/30/45/60/75/90 states and toggles CLEAN /
   SATURATED with F10; all forced runs remain visibly record-disabled.
-- Three current 120-second stress profiles measured 10.953–14.570 ms worst
+- Three 120-second stress profiles for that candidate measured 10.953–14.570 ms worst
   steps, 0.221–0.228 ms p99, and zero steps above 16.67/33.33/50 ms. Browser
   loads of Single, Double and review builds had zero console/page errors.
   Two full sequential test runs each passed 53/54; the same unrelated `<0.08 s`
   audio playback-position timing assertion failed under batch load and passed
   unchanged on both immediate isolated reruns. No audio code/test was changed.
-  Double-Jump adoption, physical-phone input, hosted record readability and
-  human MAX fairness remain pending founder review.
+  The then-open Double Jump, mobile, hosted record and MAX questions were
+  specific to that candidate. Double Jump is now deferred, not a review gate.
 
 ## Deferred / Backlog
 
 Electrical SFX; second Refund Chute; new hazards; power-ups/items; coin magnet;
 slowdown; characters/cosmetics; progression/economy; global leaderboards;
 daily challenges; ads/IAP/Steam integration; monetization; Prototype A machine
-jam; additional modes; and broader presentation polish. Double Jump is an
-isolated experiment, not an adopted movement feature. None is authorized
-beyond the VM-0.8.2.1 founder comparison.
+jam; additional modes; and broader presentation polish. Double Jump,
+vertical traversal, and authored encounter-flow experiments are deferred,
+not VM-0.9.0 founder-review gates. None is authorized for implementation.
 
 ## Current Work / Codex Artifacts
 
@@ -292,7 +302,7 @@ beyond the VM-0.8.2.1 founder comparison.
 - VM-0.8.1.2 report: `docs/vm0812-terminal-overload.md`
 - VM-0.8.1.3 report: `docs/vm0813-movement-record-readability.md`
 - VM-0.7.4 mobile report: `docs/vm074-responsive-mobile-cabinet.md`
-- Accepted build references:
+- Historical build references (not the active candidate):
   `builds/VM-0.8.0-OVERLOAD.zip` and
   `builds/VM-0.7.4-RESPONSIVE-MOBILE-CABINET.zip`
 
@@ -308,6 +318,7 @@ beyond the VM-0.8.2.1 founder comparison.
 
 ## Next Recommended Step
 
-Verify a physical landscape phone, then run uncoached external tests with
-the candidate. Bring comprehension, readable deaths, Refund pursuit and
-voluntary Retry evidence to Startup Lab before any publication or tuning.
+Review the existing VM-0.9.0 build with the founder and on a physical
+landscape phone. External playtesting is pending; confirm distribution with
+Startup Lab before sharing the candidate. Await authorization before further
+work. Do not reopen movement comparisons or implement Stage 3 concepts.

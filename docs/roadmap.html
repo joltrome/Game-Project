@@ -217,7 +217,7 @@
   <nav class="nav" aria-label="Roadmap sections">
     <button class="active" data-tab="dashboard">Dashboard</button>
     <button data-tab="roadmap">Roadmap</button>
-    <button data-tab="prototypes">Prototype comparison</button>
+    <button data-tab="prototypes">Historical prototype comparison</button>
     <button data-tab="findings">Evidence & findings</button>
     <button data-tab="playtests">Playtests</button>
     <button data-tab="qa">QA gates</button>
@@ -237,8 +237,8 @@
         <div class="card">
           <h2>Current recommendation</h2>
           <div class="callout">
-            <strong>Build with Godot 4 + GDScript, export to Web, distribute through itch.io.</strong>
-            <p class="muted" style="margin-top:7px">Keep one repository and two gameplay scenes sharing the same player controller, collision logic, restart flow, and gray-box visual language.</p>
+            <strong>Review the frozen VM-0.9.0 candidate; do not change gameplay or publish.</strong>
+            <p class="muted" style="margin-top:7px">Standard runs an escalating 60-second shift with MAX at 40s. Overload skips WARNING and SEVERE and continues indefinitely at MAX after 20s. Single Jump and Arcade Punch B are selected; takeoff is provisional. Stage 3 audiovisual concepts are not approved for implementation.</p>
           </div>
           <div style="height:14px"></div>
           <h3>Immediate next action</h3>
@@ -246,7 +246,7 @@
         </div>
         <div class="card">
           <h2>Validation gate</h2>
-          <p class="muted">Provisional gate for the first 10 useful tests. This is a decision threshold, not evidence.</p>
+          <p class="muted">Historical A/B gate for the first 10 useful tests. These are archived thresholds, not current candidate approval criteria or evidence.</p>
           <ul class="checklist">
             <li>At least 7/10 restart after the first death without prompting.</li>
             <li>At least 4/10 initiate a fourth run without prompting.</li>
@@ -259,17 +259,17 @@
       </div>
 
       <div class="grid four" style="margin-top:16px">
-        <div class="card subtle"><span class="tag evidence">Evidence</span><h3 style="margin-top:10px">What we know</h3><p class="muted">VM-0.2.3-A was reported as much more engaging under normal play, but wall hugging was a dominant safe-zone exploit because no lane covered the extreme reachable player positions.</p></div>
+        <div class="card subtle"><span class="tag evidence">Historical evidence</span><h3 style="margin-top:10px">VM-0.2.3-A</h3><p class="muted">VM-0.2.3-A was reported as much more engaging under normal play, but wall hugging was a dominant safe-zone exploit because no lane covered the extreme reachable player positions.</p></div>
         <div class="card subtle"><span class="tag hypothesis">Hypothesis</span><h3 style="margin-top:10px">Sustained edge targeting</h3><p class="muted">A one-second edge dwell followed by a retained, normally warned edge-containing pattern may discourage stationary camping without punishing brief ordinary wall use.</p></div>
-        <div class="card subtle"><span class="tag decision">Decision</span><h3 style="margin-top:10px">Geometry first</h3><p class="muted">Derive full lane coverage analytically from walls, player width, and can width; preserve all VM-0.2.3-A pacing and terrain values.</p></div>
+        <div class="card subtle"><span class="tag decision">Historical decision</span><h3 style="margin-top:10px">Geometry first</h3><p class="muted">VM-0.2.3-A-R1 derived lane coverage from walls, player width, and can width while keeping that prototype's pacing and terrain.</p></div>
         <div class="card subtle"><span class="tag result">Result</span><h3 style="margin-top:10px">Build VM-0.2.3-A-R1</h3><p class="muted">Fourteen derived lanes cover the full 112–1040 player-center interval. Natural edge tests launched after 1.117 seconds on the left and 3.500 seconds on the right after threshold activation. Manual fairness remains unverified.</p></div>
       </div>
     </section>
 
     <section class="tab" id="roadmap">
       <div class="card" style="margin-bottom:16px">
-        <h2>Implementation roadmap</h2>
-        <p class="muted">Change task states as work progresses. “Blocked” should explain a concrete obstacle, not uncertainty or reluctance.</p>
+        <h2>Historical implementation roadmap</h2>
+        <p class="muted">These task states describe the earlier prototype work. Unfinished entries are not active tasks or implementation authorization.</p>
       </div>
       <div id="roadmapPhases"></div>
     </section>
@@ -305,7 +305,7 @@
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h2>Controlled comparison</h2>
+        <h2>Historical controlled comparison</h2>
         <div class="table-wrap"><table>
           <thead><tr><th>Variable</th><th>Must remain identical</th><th>Allowed difference</th></tr></thead>
           <tbody>
@@ -2396,8 +2396,7 @@
     const percent = Math.round(done / allTasks.length * 100);
     $('overallProgress').textContent = `${percent}%`;
 
-    const next = allTasks.find(t => state.statuses[t[0]] !== 'done');
-    $('nextAction').textContent = next ? next[1] : 'All roadmap tasks are complete. Review the evidence before expanding scope.';
+    $('nextAction').textContent = 'VM-0.9.0 founder review, physical-phone acceptance, and external playtesting are pending. Await Startup Lab authorization before further work.';
     $('playtestCount').textContent = state.playtests.length;
 
     const knownRestart = state.playtests.filter(p => ['yes','no'].includes(p.restart));
@@ -2456,10 +2455,8 @@
   }
 
   function buildHandoff() {
-    const allTasks = phases.flatMap(p => p.tasks);
-    const nextTasks = allTasks.filter(t => state.statuses[t[0]] !== 'done').slice(0,5).map(t => `- ${t[1]} [${state.statuses[t[0]].replace('_',' ')}]`).join('\n');
     const recentFindings = state.findings.slice(-8).map(f => `- ${f.type}: ${f.text} (Source: ${f.source || 'unspecified'})`).join('\n');
-    return `You are working on Game 1: Vending Machine Survival.\n\nPITCH\nA tiny person is trapped inside a malfunctioning vending machine. Dodge falling products and increasingly absurd machine failures for as long as possible.\n\nCURRENT GOAL\nDiscover a fun, responsive, visually coherent core loop by comparing:\nA. Compact arena with left/right movement and jumping.\nB. Automatically scrolling conveyor with limited horizontal repositioning and jumping.\n\nSCOPE LOCK\nExclude daily challenges, leaderboards, ads, cosmetics, accounts, monetization, meta-progression, and extra modes. Do not expand scope before players voluntarily restart after dying.\n\nENGINE / DELIVERY\nUse Godot 4 with GDScript. Maintain one project with shared movement, collision, death, restart, and gray-box presentation. Export to Web for itch.io playtests.\n\nOPERATING RULES\n- Keep evidence, hypotheses, decisions, and results separate.\n- Challenge generic, unfair, overcomplicated, or visually inconsistent mechanics.\n- Every hazard must have a readable machine-native source and reachable response.\n- Prefer observed behavior over ratings or compliments.\n- Alternate AB and BA playtest order.\n- Do not use paid APIs unless explicitly approved and instrumented.\n\nNEXT TASKS\n${nextTasks || '- Review findings and select the next evidence-driven task.'}\n\nRECENT FINDINGS\n${recentFindings || '- No findings recorded.'}\n\nPLAYTEST STATUS\n${state.playtests.length} tests logged. Do not claim the core loop is validated without behavioral evidence.\n\nBefore editing code: inspect the repository, explain the smallest intended change, and preserve shared variables between the two prototypes. After editing: run available tests, report files changed, test results, known risks, and any scope implications.`;
+    return `GET CANNED! — VM-0.9.0 external playtest candidate\n\nCURRENT CANDIDATE\nStandard escalates at 0/5/10/15/25/40s, reaches MAX at 40s, and ends at 60 active seconds. Overload escalates at 0/5/10/20s, skips WARNING and SEVERE, and remains at MAX until death. Single Jump is selected; Arcade Punch B is accepted; takeoff is provisional.\n\nPENDING VALIDATION\nFounder review of this build, physical-phone acceptance, and external playtesting. Follow docs/PROJECT_HANDOFF.md and docs/vm090-external-playtest.md.\n\nAUTHORIZATION\nGameplay experimentation is frozen pending external validation. Double Jump and prior traversal/encounter-flow tests are deferred, not review gates. Work's Stage 3 audiovisual concepts are not approved for implementation. Await Startup Lab authorization before further changes or publication. Historical roadmap tasks and A/B comparisons do not grant approval.\n\nRECENT FINDINGS (including historical entries)\n${recentFindings || '- No findings recorded.'}`;
   }
 
   function renderHandoff() { $('handoffPreview').textContent = buildHandoff(); }
