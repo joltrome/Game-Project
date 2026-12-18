@@ -12,6 +12,8 @@ const CAN := preload("res://assets/vm050_d3_vis02/VM050_D3_VIS02_landed_red_soda
 const BELT := preload("res://assets/vm050_d3_v2/VM050_D3_V2_conveyor_tile_sheet.png")
 
 var is_result: bool = false
+var astra_trim := false
+var _tailor: RefCounted
 var headline: String = "game-over"
 var show_menu_static_lettering: bool = true
 var show_result_static_lettering: bool = true
@@ -71,6 +73,8 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_texture(_textures["menu/chassis.png"], Vector2.ZERO)
+	if astra_trim:
+		preload("res://scripts/astra/press.gd").menu_trim(self, is_result)
 	draw_texture(_textures["menu/common-lettering.png"], Vector2.ZERO)
 	if is_result and show_result_static_lettering:
 		draw_texture(_textures["results/static-lettering.png"], Vector2.ZERO)
@@ -78,11 +82,18 @@ func _draw() -> void:
 		draw_texture(_textures["menu/static-lettering.png"], Vector2.ZERO)
 	if not is_result and show_menu_static_lettering:
 		draw_rect(Rect2(304, 577, 60, 14), Color("f2e7c9"))
+		if astra_trim:
+			# Baked legacy Best caption; both actual records live on Mode Select.
+			draw_rect(Rect2(924,344,150,28),Color("1b2a40"))
 	var belt_frame := 3 - int(elapsed / 0.100) % 4
 	for tile in 15:
 		var width := 16 if tile == 14 else 64
 		draw_texture_rect_region(BELT, Rect2(136 + tile * 64, 412, width, 32), Rect2(belt_frame * 32, 0, width / 2.0, 16))
-	if is_result:
+	if astra_trim:
+		if _tailor == null: _tailor = preload("res://scripts/astra/technician.gd").new()
+		var pose := "idle" if is_result else "run"
+		draw_texture(_tailor.pose(pose,0 if is_result else int(elapsed/0.06)%6),Vector2(504,352))
+	elif is_result:
 		draw_texture_rect_region(IDLE, Rect2(504, 352, 50, 60), Rect2(0, 0, 40, 48))
 	else:
 		draw_texture_rect_region(RUN, Rect2(504, 352, 50, 60), Rect2((int(elapsed / 0.060) % 6) * 50, 0, 50, 60))
@@ -91,6 +102,9 @@ func _draw() -> void:
 	if is_result:
 		draw_texture(_textures["results/headlines/%s.png" % headline], Vector2(144, 112))
 	else:
+		if astra_trim:
+			draw_texture(_textures["logo/get-canned-L1.png"],Vector2(300,104),Color("ac3442"))
+			draw_texture(_textures["logo/get-canned-L1.png"],Vector2(300,100),Color("ee674e"))
 		draw_texture(_textures["logo/get-canned-L1.png"], Vector2(300, 96))
 		draw_texture(_textures["ventastic/ventastic.png"], Vector2(1006, 609))
 

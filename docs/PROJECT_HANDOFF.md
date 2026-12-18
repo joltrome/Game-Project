@@ -3,7 +3,24 @@
 This is the durable cross-session source of truth. Replace stale current-state
 facts after an accepted milestone; do not append duplicate state snapshots.
 
-## Current Candidate and Authorization — 2026-12-04
+## Isolated review only — 2026-12-18
+
+On `experiment/astra-6.3-remaster` only, the founder authorized a playable
+presentation comparison from `7ca3dd2` (documentation after `df64bbc`).
+This is not a change to the release decision below. Run
+`scenes/experiments/astra_remaster.tscn` with F6 or use the Web Astra Remaster
+preset. Records and audio preferences are separate. [Audit, build, captures
+and QA](astra-remaster.md). Work studies informed this experiment; none
+was adopted wholesale or approved for production.
+
+Hypothesis: showing the machine breaking down around the playfield, while
+keeping immediate threats distinct, can make MAX feel different without
+changing its rules. The matched Overload clips agree through death and all
+62 test scripts passed. Neither result establishes enjoyment or phone
+readability. Next: compare the two clips with sound, play both modes and
+return to Startup Lab before adoption, iteration or distribution.
+
+## Production candidate and authorization — 2026-12-04
 
 - **VM-0.9.0** on `release-candidate/vm-0.9.0-external-playtest`.
   Playable build source: `df64bbc`, from VM-0.8.6 (`10e07fc`).
@@ -316,7 +333,7 @@ not VM-0.9.0 founder-review gates. None is authorized for implementation.
 - VM-0.7.0: consolidated ballistic Refund System.
 - VM-0.6.4: persistent audio levels, shared UI confirmations, and pre-test pass.
 
-## Next Recommended Step
+## Next recommended step for VM-0.9.0 (separate from Astra)
 
 Review the existing VM-0.9.0 build with the founder and on a physical
 landscape phone. External playtesting is pending; confirm distribution with

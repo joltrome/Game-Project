@@ -148,6 +148,7 @@ var _warning_frames: SpriteFrames
 var _belt_frames: SpriteFrames
 var _ordinary_variant_cursor: int = 0
 var _previous_grounded: bool = false
+var native_technician_frames := false
 var _land_visual_remaining: float = 0.0
 var _ordinary_warning_was_visible: bool = false
 var _refund_chute_visual: RefundChuteVisual
@@ -1083,7 +1084,7 @@ func _update_technician(delta: float) -> void:
 		# 40x48 art and use one uniform 1.25x nearest-neighbour scale so their
 		# bottom-centred visual footprint remains 50x60 across transitions.
 		_technician_sprite.scale = (
-			Vector2.ONE if animation == &"run" else Vector2.ONE * 1.25
+			Vector2.ONE if native_technician_frames or animation == &"run" else Vector2.ONE * 1.25
 		)
 	if _technician_sprite.animation != animation:
 		_technician_sprite.play(animation)

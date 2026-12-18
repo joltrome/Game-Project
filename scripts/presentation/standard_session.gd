@@ -20,6 +20,8 @@ const OVERLOAD_SCORE := preload("res://scripts/presentation/overload_score.gd")
 const PLAYTEST_STANDARD_BEST := "user://vm090_standard_best.cfg"
 const PLAYTEST_OVERLOAD_BEST := "user://vm090_overload_best.cfg"
 
+@export var astra_enabled := false
+
 @export var score_storage_path: String = "user://standard_best.cfg"
 @export var audio_settings_path: String = "user://standard_audio.cfg"
 @export var ballistic_coins_enabled: bool = false
@@ -96,10 +98,20 @@ var _debug_intensity_label: C2PixelText
 
 
 func _enter_tree() -> void:
+	if astra_enabled:
+		external_playtest_candidate_enabled = true
+		if score_storage_path == "user://standard_best.cfg":
+			score_storage_path = "user://astra_standard.cfg"
+		if overload_storage_path == "user://overload_best.cfg":
+			overload_storage_path = "user://astra_overload.cfg"
+		if audio_settings_path == "user://standard_audio.cfg":
+			audio_settings_path = "user://astra_audio.cfg"
 	($Audio as SessionAudio).settings_storage_path = audio_settings_path
 
 
 func _ready() -> void:
+	if astra_enabled:
+		preload("res://scripts/astra/sound.gd").warm_up()
 	external_playtest_candidate_enabled = external_playtest_candidate_enabled or OS.has_feature("vm090_external_playtest")
 	central_refund_review_enabled = central_refund_review_enabled or OS.has_feature("central_refund_review")
 	arcade_difficulty_review_enabled = arcade_difficulty_review_enabled or OS.has_feature("vm086_arcade_review")
@@ -291,7 +303,7 @@ func start_game() -> void:
 		game.takeoff_review_enabled = true
 	game.vm081_presentation_enabled = overload_mode_available
 	if external_playtest_candidate_enabled:
-		game.build_id_override = "VM-0.9.0-EXTERNAL-PLAYTEST"
+		game.build_id_override = "ASTRA-6.3" if astra_enabled else "VM-0.9.0-EXTERNAL-PLAYTEST"
 	elif overload_mode_available:
 		game.build_id_override = (
 			"VM-0.8.1.3-DOUBLE-JUMP-EXPERIMENT"
@@ -366,6 +378,11 @@ func start_game() -> void:
 	hooks.name = "SFXHooks"
 	game.add_child(hooks)
 	hooks.bind(game, audio)
+	if astra_enabled:
+		var cabinet := preload("res://scripts/astra/machine.gd").new()
+		cabinet.name = "Astra"
+		game.conveyor.add_child(cabinet)
+		cabinet.bind(game, audio)
 	_apply_hud_style()
 	_clear_ui()
 	hud=CohesionHUD.new()
@@ -431,6 +448,7 @@ func show_menu() -> void:
 	audio.stop_run_music_immediately()
 	_clear_ui()
 	_c2 = C2Screen.new()
+	_c2.astra_trim = astra_enabled
 	_ui.add_child(_c2)
 	var play_callback := show_mode_select if overload_mode_available else start_standard_game
 	var play := _c2.add_button("clock-in", "CLOCK IN", Rect2(416,472,320,70), play_callback, true)
@@ -450,6 +468,7 @@ func show_mode_select() -> void:
 	audio.stop_run_music_immediately()
 	_clear_ui()
 	_c2 = C2Screen.new()
+	_c2.astra_trim = astra_enabled
 	_c2.show_menu_static_lettering = false
 	_ui.add_child(_c2)
 	_add_pixel_label(_c2, "SELECT MODE", Vector2(80, 68), "small", 2, CREAM)
@@ -648,6 +667,7 @@ func _show_results(score: int, survived: bool) -> void:
 	_clear_ui()
 	result_headline = headline_for(last_death_cause, survived)
 	_c2 = C2Screen.new()
+	_c2.astra_trim = astra_enabled
 	_c2.is_result = true
 	_c2.show_result_static_lettering = current_mode != RunMode.OVERLOAD
 	_c2.headline = result_headline.trim_suffix(".").to_lower().replace(" ", "-")
@@ -942,6 +962,8 @@ func _frame(heading: String) -> void:
 
 
 func _add_volume_sliders(host: Control, at: Vector2) -> void:
+	if astra_enabled and host is C2Screen and not host is CohesionScreen:
+		at = Vector2(790,490)
 	_music_slider = VOLUME_SLIDER.new() as C2VolumeSlider
 	_music_slider.name = "MusicVolume"
 	_music_slider.position = at
