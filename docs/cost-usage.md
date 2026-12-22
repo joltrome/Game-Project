@@ -106,6 +106,8 @@ Per-task token counts and exact runtime model identity are not exposed to the pr
 
 | 2026-12-22 JST | Astra Stage 2.1 assisted Return Lift | ChatGPT account | Astra 6.3 High requested; runtime not independently verified | Subscription usage, remaining allowance and extra credits not visible | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot, Chrome emulation, FFmpeg and GitHub checkpoint preservation. No paid services or extra credits purchased. |
 
+| 2026-12-23 JST | Astra Stage 2.2 pneumatic launch | ChatGPT account | Exact model unavailable | Subscription usage, remaining allowance and credit usage unavailable | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot, Chrome and FFmpeg. Stage 2.1 preservation on existing GitHub remote. No paid services or additional credits purchased. |
+
 ## Paid API session fields
 
 For any approved paid API session, append an entry containing all fields the provider exposes:

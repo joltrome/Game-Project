@@ -58,7 +58,7 @@ func _test() -> void:
 	root.add_child(run)
 	run.show_mode_select()
 	await process_frame
-	check(run.air_review and not run.assisted_lift and run._debug_records_disabled()
+	check(run.air_review and run.lift_mode==StandardSession.LiftMode.ORIGINAL and run._debug_records_disabled()
 		and run.scores.storage_path == "user://air_review_standard.cfg"
 		and run.overload_records.storage_path == "user://air_review_overload.cfg","Isolated review, A first")
 	var prefix := "/tmp/air-test-%d" % OS.get_process_id()
@@ -69,7 +69,7 @@ func _test() -> void:
 		run.show_mode_select()
 		await process_frame
 		key(KEY_B if refined else KEY_A)
-		check(run.assisted_lift==refined, "Menu key changes condition")
+		check(run.lift_mode==int(refined), "Menu key changes condition")
 		var counts := [0,0,0]
 		var all_centres := true
 		var landed_neutral := 0

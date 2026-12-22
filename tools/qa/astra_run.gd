@@ -27,7 +27,8 @@ func _begin() -> void:
 		run.set("astra_enabled", true)
 	if "air" in args:
 		run.air_review = true
-		run.assisted_lift = "assisted" in args
+		if "pneumatic" in args: run.lift_mode = StandardSession.LiftMode.LAUNCH
+		elif "assisted" in args: run.lift_mode = StandardSession.LiftMode.ASSIST
 		run.return_enabled = true
 	if "stage2" in args:
 		run.set("return_enabled",true)

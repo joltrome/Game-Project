@@ -23,7 +23,10 @@ const PLAYTEST_OVERLOAD_BEST := "user://vm090_overload_best.cfg"
 @export var astra_enabled := false
 @export var return_enabled := false
 @export var air_review := false
-var assisted_lift := false
+enum LiftMode { ORIGINAL, ASSIST, LAUNCH }
+const LIFT_KEYS := [KEY_A, KEY_B, KEY_C]
+const LIFT_CAPTIONS := ["A: ORIGINAL", "B: ASSIST", "C: LAUNCH"]
+var lift_mode := LiftMode.ORIGINAL
 
 @export var score_storage_path: String = "user://standard_best.cfg"
 @export var audio_settings_path: String = "user://standard_audio.cfg"
@@ -193,8 +196,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if air_review and state == State.MODE_SELECT and event is InputEventKey \
-			and event.pressed and not event.echo and event.keycode in [KEY_A, KEY_B]:
-		_select_air(event.keycode == KEY_B)
+			and event.pressed and not event.echo and event.keycode in LIFT_KEYS:
+		_select_air(LIFT_KEYS.find(event.keycode))
 		get_viewport().set_input_as_handled()
 		return
 	if game_feel_review_enabled and state == State.MODE_SELECT and event is InputEventKey \
@@ -404,7 +407,8 @@ func start_game() -> void:
 			var lift := preload("res://scripts/astra/return_lift.gd").new()
 			lift.name = "Return"
 			lift.cooling = air_review
-			lift.assisted = air_review and assisted_lift
+			lift.assisted = air_review and lift_mode != LiftMode.ORIGINAL
+			lift.pneumatic = air_review and lift_mode == LiftMode.LAUNCH
 			game.conveyor.add_child(lift)
 			lift.bind(game)
 	_apply_hud_style()
@@ -509,14 +513,14 @@ func show_mode_select() -> void:
 	_c2.wire_focus()
 	if air_review:
 		var switch := preload("res://scripts/astra/air_switch.gd")
-		for i in 2:
+		for i in LIFT_KEYS.size():
 			var key := switch.new()
-			key.name = "AirB" if i else "AirA"
-			key.position = Vector2(654 + i*218, 61)
-			key.caption = "B: ASSIST" if i else "A: ORIGINAL"
-			key.pressed.connect(_select_air.bind(i == 1))
+			key.name = "Air%d" % i
+			key.position = Vector2(872, 61 + i*67)
+			key.caption = LIFT_CAPTIONS[i]
+			key.pressed.connect(_select_air.bind(i))
 			_c2.add_child(key)
-		_select_air(assisted_lift)
+		_select_air(lift_mode)
 		_add_centered_label(_c2, "REVIEW ONLY   NO RECORDS", 598, 562, "small", 2, INK)
 	else:
 		_create_mode_record_display()
@@ -537,10 +541,10 @@ func show_mode_select() -> void:
 	_layout()
 
 
-func _select_air(enabled: bool) -> void:
-	assisted_lift = enabled
-	_c2.get_node("AirA").selected = not enabled
-	_c2.get_node("AirB").selected = enabled
+func _select_air(mode: LiftMode) -> void:
+	lift_mode = mode
+	for i in LIFT_KEYS.size():
+		_c2.get_node("Air%d" % i).selected = i == mode
 
 
 func _refresh_review_condition_label() -> void:

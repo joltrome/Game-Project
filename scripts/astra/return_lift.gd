@@ -9,6 +9,12 @@ const DECK := 332
 const SPAN := 172
 const RIDE := 2.10
 const BOOST := -1020.0
+# At 60 Hz the controller applies gravity before motion. Match B's 208.33 px
+# rise in 18 steps: height = 18*1428/60 - (18*19/2)*4633/3600.
+const PISTON_BOOST := -1428.0
+const RISE_GRAVITY := 4633.0
+const FALL_GRAVITY := 3000.0
+const DECK_CENTRE_Y := DECK - 24.0
 const MINT := Color("7bf6bd")
 const JADE := Color("268f80")
 const TEAL := Color("14565d")
@@ -40,6 +46,8 @@ const GUIDE_SPEED := 110.0
 const ASCENT_BRAKE := 2100.0
 var cooling := false
 var assisted := false
+var pneumatic := false
+var piston_flight := false
 var rising := false
 var guiding := false
 var retract_end := 0.0
@@ -55,7 +63,7 @@ func bind(shell: MotionExperimentShell) -> void:
 		add_child(grille)
 	if assisted:
 		# Run just before the controller so a reversal affects this very step.
-		get_tree().physics_frame.connect(_guide_ascent)
+		get_tree().physics_frame.connect(_prepare_flight_step)
 	# In front of the rack, behind warnings, pickups and moving hazards.
 	z_index = 1
 	tray = StaticBody2D.new()
@@ -71,6 +79,18 @@ func bind(shell: MotionExperimentShell) -> void:
 	board.get_node("RoundController").round_completed.connect(func(_n): _stop())
 	rack.visual_cycle_reset.connect(func(_id,_time): next_open = board.survival_time+0.28)
 	board.player.landed.connect(_landed)
+
+func _prepare_flight_step() -> void:
+	if not is_inside_tree() or not can_process(): return
+	_guide_ascent()
+	if not piston_flight or board.gameplay_is_stopped(): return
+	# Add just the difference before normal gravity. Never change controller
+	# settings, and never apply it on a subsequent jump from the tray.
+	var p := board.player
+	var dt := get_physics_process_delta_time()
+	# Change over on the first downward step, not halfway through a frame.
+	var gravity := RISE_GRAVITY if p.velocity.y + RISE_GRAVITY * dt < 0 else FALL_GRAVITY
+	p.velocity.y += (gravity - p.gravity) * dt
 
 func _guide_ascent() -> void:
 	if not rising or not can_process() or not is_inside_tree(): return
@@ -94,12 +114,14 @@ func _guide_ascent() -> void:
 		p.velocity.x = move_toward(p.velocity.x, 0, ASCENT_BRAKE * get_physics_process_delta_time())
 
 func _landed() -> void:
+	piston_flight = false
 	if board.player.position.y > THROAT: in_flight = false
 	if active and not reached and absf(board.player.position.y+24-DECK)<1:
 		reached = true
 		boardings += 1
 
 func _stop() -> void:
+	piston_flight = false
 	rising = false
 	set_physics_process(false)
 	tray.set_deferred("collision_layer",0)
@@ -132,6 +154,10 @@ func _physics_process(_delta: float) -> void:
 	var p := board.player
 	var now := board.survival_time
 	var cycle := rack.released_event_count()
+	# A missed/declined deck ends the special arc at the same height as a
+	# landing. Preserve vertical velocity but use normal gravity below it.
+	if piston_flight and p.velocity.y >= 0 and p.position.y >= DECK_CENTRE_Y:
+		piston_flight = false
 	# A full leftward takeoff can otherwise overshoot the finite OUT sensor
 	# in midair. Keep only a launched rider inside the cabinet until descent.
 	if in_flight and p.position.x < 132:
@@ -142,6 +168,7 @@ func _physics_process(_delta: float) -> void:
 		and not rack.reservation_pending and rack.next_reservation_time-now>3.25):
 		_open(now,cycle)
 	if (armed or active) and now>=deadline:
+		piston_flight = false
 		if cooling and active: retract_end = now + 0.15
 		tray.collision_layer = 0
 		armed = false
@@ -150,7 +177,8 @@ func _physics_process(_delta: float) -> void:
 	if armed and previous_y>THROAT and p.position.y<=THROAT and p.velocity.y<0 and (
 		absf(p.position.x-port) <= (Vent.HALF_GRILLE + HALF_BODY if assisted else HALF_WIDTH)
 		and Input.is_action_pressed("jump")):
-		p.velocity.y = BOOST
+		piston_flight = pneumatic
+		p.velocity.y = PISTON_BOOST if pneumatic else BOOST
 		armed = false
 		active = true
 		launches += 1

@@ -3,26 +3,25 @@
 This is the durable cross-session source of truth. Replace stale current-state
 facts after an accepted milestone; do not append duplicate state snapshots.
 
-## Isolated Stage 2.1 founder review — 2026-12-22
+## Isolated Stage 2.2 founder review — 2026-12-23
 
-Stage 1 encouraged another run but did not resolve hazard clarity, low vertical
-use or the old impact art. [Stage 2](astra-return.md) remastered the KO and
-tested a temporary return route above live hazards. The founder liked the
-direction but frequently drifted out of the lift. Original Stage 2 is now
-pushed and fetched back at d706b83 on experiment/astra-stage-2.
+[Stage 2](astra-return.md) added Return Lift and remastered the old KO.
+The founder liked the detour but often slipped out of the air. [Stage 2.1](astra-air-review.md)
+raised entry coverage from 32/60 to 44/60, yet the founder barely distinguished
+the two controls. Stage 2.1 pushed and fetched at 84bb6cf; Stage 2 at d706b83.
 
-On experiment/astra-stage-2-1 only, compare A (original mechanics) and B
-(body-overlap entry, brief stabilization and responsive ascent reversal).
-Both use the same refrigeration fan, tray, three Refunds, hazards, timing
-and disabled records. F6 scenes/experiments/astra_air_review.tscn or use
-Web Astra Air Review, builds/air/index.html. Choose A/B on Select Mode.
-[Parameters, evidence, clips and risks](astra-air-review.md).
+On experiment/astra-stage-2-2 only, use F6 on scenes/experiments/astra_air_review.tscn
+or Web Astra Air Review (builds/air/index.html). Choose A original, B assisted
+or C pneumatic by key or tap on Select Mode. Records off. B and C share
+horizontal settings. C tests vertical timing: 300 vs 417 ms to the same
+208 px apex; 133 ms less to steer and 133 ms more on the unchanged tray.
+[Exact profiles, footage, QA and limitations](astra-launch.md).
 
-Hypothesis: easier intentional entry leaves landing and re-entry up to you.
-The opening-speed matrix caught 32/60 in A vs 44/60 in B. Neither this nor
-the scripted climbs establishes fairness or preference. Next: founder A/B
-on keyboard and phone, then Startup Lab review. No production adoption,
-merge or distribution authorized. Production rules below refer to VM-0.9.0.
+Hypothesis, not acceptance: a shorter rise and less apex dwell may feel
+more decisive. Next: founder B/C comparison at normal speed, including a
+late reversal and a deliberate bailout. Assess readability of the live
+rail on return, then ask Startup Lab. No merge, adoption or publication.
+Production rules below refer to VM-0.9.0.
 
 ## Preserved Stage 1 control — 2026-12-18
 

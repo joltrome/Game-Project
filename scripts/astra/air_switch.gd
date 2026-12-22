@@ -1,5 +1,5 @@
 extends BaseButton
-## Recessed two-position selector, outside the mode-button focus chain.
+## Recessed lift selector, outside the mode-button focus chain.
 const Press := preload("res://scripts/astra/press.gd")
 var caption := ""
 var selected := false:
