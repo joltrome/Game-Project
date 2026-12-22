@@ -9,6 +9,11 @@ var last_frame := 0
 var costs: Array[int] = []
 var args := OS.get_cmdline_user_args()
 var limit := 1800
+var metrics := {"below486":0,"above400":0,"above300":0,"ground":0,"quiet":0,"max_threats":0,
+	"min_y":648,"max_y":0,"min_x":1152,"max_x":0,"upper_sweep_passes":0}
+var passes := {}
+var return_jump := false
+var jumped_from_tray := false
 
 func _initialize() -> void:
 	call_deferred("_begin")
@@ -20,6 +25,8 @@ func _begin() -> void:
 	run.auto_focus_pause_enabled = false
 	if "after" in args:
 		run.set("astra_enabled", true)
+	if "stage2" in args:
+		run.set("return_enabled",true)
 	var prefix := "/tmp/astra-%d-" % OS.get_process_id()
 	run.score_storage_path = prefix + "s.cfg"
 	run.overload_storage_path = prefix + "o.cfg"
@@ -52,6 +59,15 @@ func _sample() -> void:
 func _step() -> void:
 	tick += 1
 	if run.state != StandardSession.State.GAME or tick >= limit:
+		var b := run.game.conveyor
+		var events := {}
+		for event in b.encounter_log():
+			var name := str(event.event)
+			if name=="pattern_rejected": name += ":"+str(event.reason)
+			events[name]=events.get(name,0)+1
+		var lift := b.get_node_or_null("Return")
+		if lift: print("ROUTES ",lift.launches," landed ",lift.boardings," coins ",lift.collected)
+		print("SPACE ",JSON.stringify(metrics)," EVENTS ",JSON.stringify(events))
 		print("TRACE ", tick, " ", "|".join(trace).sha256_text(), " score ", run.hud.coins.score, " cause ", run.game.conveyor.death_cause)
 		if not costs.is_empty():
 			costs.sort()
@@ -73,11 +89,52 @@ func _step() -> void:
 	if "movie" in args and tick==1:
 		run.hud.coins.score_changed.connect(func(total:int): print("RECEIPT ",total," ",tick))
 	var x := b.player.position.x
+	var y := b.player.position.y
+	metrics.below486 += int(y>=486)
+	metrics.above400 += int(y<400)
+	metrics.above300 += int(y<300)
+	metrics.ground += int(b.player.is_on_floor())
+	metrics.min_y = minf(metrics.min_y,y)
+	metrics.max_y = maxf(metrics.max_y,y)
+	metrics.min_x = minf(metrics.min_x,x)
+	metrics.max_x = maxf(metrics.max_x,x)
+	var threats := b.falling_product_count()+b.active_sweeper_count()+int(b.warning_is_visible())+int(b.sweeper_cue_is_visible())+int(run.game.background_drop_director.warning_time_remaining>0)
+	metrics.quiet += int(threats==0)
+	metrics.max_threats = maxi(metrics.max_threats,threats)
+	for s in b.active_sweepers():
+		if absf(s.position.x-x)<8 and y<400 and not passes.has(s.get_instance_id()):
+			passes[s.get_instance_id()] = true
+			metrics.upper_sweep_passes += 1
+	if "positions" in args and tick%12==0: print("XY ",tick," ",b.player.position," ",b.player.velocity," ",threats)
 	var row := [b.survival_time,b.player.position,b.player.velocity,run.hud.coins.score,b.overload_phase_at(b.survival_time),b.warning_is_visible(),b.sweeper_cue_is_visible()]
 	for obj in b.get_node("Hazards").get_children():
 		row.append(obj.position)
 	trace.append(str(row))
 	if "soak" in args: return
+	if "right" in args:
+		Input.action_press("move_right")
+		return
+	if "climb" in args:
+		var lift := b.get_node("Return")
+		if lift.armed:
+			jumped_from_tray = false
+			if b.player.is_on_floor():
+				return_jump = absf(x-lift.port)<25
+			if return_jump: Input.action_press("jump")
+			else: Input.action_release("jump")
+			_steer(x,lift.port)
+			return
+		if lift.active:
+			return_jump = false
+			Input.action_release("jump")
+			if lift.reached and not jumped_from_tray and b.player.is_on_floor():
+				Input.action_press("jump")
+				jumped_from_tray = true
+			var goal:float = lift.port+lift.direction*(236 if jumped_from_tray else 126)
+			if jumped_from_tray and lift.deadline-b.survival_time<0.98: goal=735
+			_steer(x,goal)
+			return
+		Input.action_release("move_left")
 	var target := float(args[1]) if args.size() > 1 and args[1].is_valid_float() else 740.0
 	for can in b.active_falling_products():
 		if absf(can.position.x - x) < 85.0:
@@ -100,3 +157,11 @@ func _step() -> void:
 		Input.action_press("move_right")
 	else:
 		Input.action_release("move_right")
+
+func _steer(x:float,goal:float) -> void:
+	var p := run.game.conveyor.player
+	var projected := x if p.is_on_floor() else x+p.velocity.x*absf(p.velocity.x)/(2*p.air_acceleration)
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	if projected<goal-1: Input.action_press("move_right")
+	if projected>goal+1: Input.action_press("move_left")

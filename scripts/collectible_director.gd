@@ -5487,6 +5487,29 @@ func _record_invariant(reason: String) -> void:
 	})
 
 
+func _award_refund() -> void:
+	score += 1
+	_update_score_label()
+	_pulse_score_hud()
+	score_changed.emit(score)
+
+
+# Opt-in service-tray sockets use the real pickup and score path but never
+# enter the ballistic planner's active-offer list, budget or velocity updates.
+func spawn_return_refund(at: Vector2, duration: float, index: int) -> ConveyorCollectible:
+	var coin := COLLECTIBLE_SCENE.instantiate() as ConveyorCollectible
+	add_child(coin)
+	coin.position = at
+	# The common tray fuse telegraphs expiry, including a last-moment launch.
+	coin.configure(duration, 0.0, collectible_size, 0, 631+index, 0.0)
+	coin.collected.connect(func(_coin: ConveyorCollectible):
+		if not _stopped and not _conveyor.gameplay_is_stopped():
+			_award_refund()
+	)
+	collectible_spawned.emit(coin)
+	return coin
+
+
 func _resolve_coin(coin: ConveyorCollectible, offer_id: int, collected: bool) -> void:
 	for index in range(_active_offers.size()):
 		var offer: Dictionary = _active_offers[index]
@@ -5494,10 +5517,7 @@ func _resolve_coin(coin: ConveyorCollectible, offer_id: int, collected: bool) ->
 			continue
 		if collected:
 			offer.collected = int(offer.collected) + 1
-			score += 1
-			_update_score_label()
-			_pulse_score_hud()
-			score_changed.emit(score)
+			_award_refund()
 		else:
 			offer.expired = int(offer.expired) + 1
 		_active_offers[index] = offer

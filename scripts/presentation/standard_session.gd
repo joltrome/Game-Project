@@ -21,6 +21,7 @@ const PLAYTEST_STANDARD_BEST := "user://vm090_standard_best.cfg"
 const PLAYTEST_OVERLOAD_BEST := "user://vm090_overload_best.cfg"
 
 @export var astra_enabled := false
+@export var return_enabled := false
 
 @export var score_storage_path: String = "user://standard_best.cfg"
 @export var audio_settings_path: String = "user://standard_audio.cfg"
@@ -98,6 +99,14 @@ var _debug_intensity_label: C2PixelText
 
 
 func _enter_tree() -> void:
+	if return_enabled:
+		astra_enabled = true
+		if score_storage_path == "user://standard_best.cfg":
+			score_storage_path = "user://return_standard.cfg"
+		if overload_storage_path == "user://overload_best.cfg":
+			overload_storage_path = "user://return_overload.cfg"
+		if audio_settings_path == "user://standard_audio.cfg":
+			audio_settings_path = "user://return_audio.cfg"
 	if astra_enabled:
 		external_playtest_candidate_enabled = true
 		if score_storage_path == "user://standard_best.cfg":
@@ -304,6 +313,7 @@ func start_game() -> void:
 	game.vm081_presentation_enabled = overload_mode_available
 	if external_playtest_candidate_enabled:
 		game.build_id_override = "ASTRA-6.3" if astra_enabled else "VM-0.9.0-EXTERNAL-PLAYTEST"
+		if return_enabled: game.build_id_override = "ASTRA-RETURN"
 	elif overload_mode_available:
 		game.build_id_override = (
 			"VM-0.8.1.3-DOUBLE-JUMP-EXPERIMENT"
@@ -383,6 +393,11 @@ func start_game() -> void:
 		cabinet.name = "Astra"
 		game.conveyor.add_child(cabinet)
 		cabinet.bind(game, audio)
+		if return_enabled:
+			var lift := preload("res://scripts/astra/return_lift.gd").new()
+			lift.name = "Return"
+			game.conveyor.add_child(lift)
+			lift.bind(game)
 	_apply_hud_style()
 	_clear_ui()
 	hud=CohesionHUD.new()
@@ -490,6 +505,8 @@ func show_mode_select() -> void:
 			controls = "USE THE ON-SCREEN MOVE AND JUMP BUTTONS"
 		_add_centered_label(_c2, controls, 576.0, 279.0, "small", 3, CREAM)
 		_add_centered_label(_c2, "BELT PULLS LEFT   AVOID OUT   GRAB REFUND COINS", 576.0, 309.0, "small", 3, CREAM)
+		if return_enabled:
+			_add_centered_label(_c2, "HOLD JUMP IN GREEN JET   STEER TO TRAY", 576.0, 336.0, "small", 3, GOLD)
 	if game_feel_review_enabled:
 		_review_condition_label = _add_centered_label(_c2, "", 576.0, 306.0, "small", 2, CREAM)
 		if arcade_difficulty_review_enabled:
@@ -573,6 +590,9 @@ func _capture_death_pose(snapshot: Dictionary) -> void:
 	death_reaction=StandardDeathReaction.new()
 	game.conveyor.add_child(death_reaction)
 	death_reaction.setup(snapshot,game.conveyor.death_cause)
+	if return_enabled:
+		death_reaction.ko.texture = preload("res://scripts/astra/technician.gd").new().knockout(
+			game.conveyor.death_cause == ConveyorPrototype.DeathCause.RETRIEVAL_CARRIAGE)
 
 
 func _on_death(score: int, _remaining: float, serial: int) -> void:

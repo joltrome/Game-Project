@@ -3,7 +3,28 @@
 This is the durable cross-session source of truth. Replace stale current-state
 facts after an accepted milestone; do not append duplicate state snapshots.
 
-## Isolated review only — 2026-12-18
+## Isolated Stage 2 review — 2026-12-22
+
+The founder found Stage 1 slightly more professional and intense and wanted
+to play longer, but reported no gains in control satisfaction or hazard clarity.
+Its impact pose reverted to old art. The technician rarely left the belt.
+These are one founder's observations, not external acceptance.
+
+On `experiment/astra-stage-2` only, test [Return Lift](astra-return.md)
+from Stage 1 at `42eca72`. Use F6 on `scenes/experiments/astra_return.tscn`
+or Web Astra Return (`builds/return/index.html`). Separate saves. Hold Jump
+as you rise through green jaws, steer onto the tray and jump again from
+solid footing. Tap for a normal jump. The tray retracts; watch the live rail.
+The experiment also replaces the old impact strip with the current technician.
+
+Hypothesis: a temporary alternative to the belt can turn a sweep into a
+return-timing decision. The control traces matched when the lift was ignored;
+the climbing policy reached the upper rack and died earlier. This is not a
+balance finding. Next: compare belt-only and route-pursuit runs with the
+founder, then return to Startup Lab. No merge, release or adoption authorized.
+The production rules below describe VM-0.9.0, not this isolated test.
+
+## Preserved Stage 1 control — 2026-12-18
 
 On `experiment/astra-6.3-remaster` only, the founder authorized a playable
 presentation comparison from `7ca3dd2` (documentation after `df64bbc`).
@@ -17,8 +38,7 @@ Hypothesis: showing the machine breaking down around the playfield, while
 keeping immediate threats distinct, can make MAX feel different without
 changing its rules. The matched Overload clips agree through death and all
 62 test scripts passed. Neither result establishes enjoyment or phone
-readability. Next: compare the two clips with sound, play both modes and
-return to Startup Lab before adoption, iteration or distribution.
+readability. The founder review above supersedes the original review gate.
 
 ## Production candidate and authorization — 2026-12-04
 

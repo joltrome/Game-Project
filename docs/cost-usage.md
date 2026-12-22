@@ -102,6 +102,8 @@ Per-task token counts and exact runtime model identity are not exposed to the pr
 
 | 2026-12-18 JST | Astra 6.3 isolated remaster | ChatGPT account | Astra 6.3 requested; runtime not independently verified | Task usage, remaining allowance and credit balance unavailable | 0 | 0 | Not exposed | $0.00 | $0.00 | Local synthesis, Godot, FFmpeg, Chrome and isolated Git branch. No paid services. |
 
+| 2026-12-22 JST | Astra Stage 2 Return Lift | ChatGPT account | Astra 6.3 High requested, runtime not independently verified | Subscription and extra credit usage not exposed | 0 | 0 | Not exposed | $0.00 | $0.00 | Local Godot and Web QA, no paid services. |
+
 ## Paid API session fields
 
 For any approved paid API session, append an entry containing all fields the provider exposes:

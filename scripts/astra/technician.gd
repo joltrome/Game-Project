@@ -17,6 +17,36 @@ func dress(sprite:AnimatedSprite2D) -> void:
 		for index in frames.get_frame_count(state):
 			frames.set_frame(state,index,pose(state,index),frames.get_frame_duration(state,index))
 
+# Same 112x96 cells and clock as the session's reaction. Draw the service
+# uniform from the live poses, not the legacy KO sheet. Pivot at (40,88).
+func knockout(fried:bool) -> Texture2D:
+	var key := "shock" if fried else "crush"
+	if cache.has(key): return cache[key]
+	var sheet := Image.create_empty(560,96,false,Image.FORMAT_RGBA8)
+	for i in 5:
+		canvas = pose("fall",0).get_image().duplicate()
+		for eye in [18,31]:
+			b(eye-1,14,7,7,"ffcf99")
+			for j in 3:
+				b(eye-1+j*2,14+j*2,2,2,LINE)
+				b(eye+3-j*2,14+j*2,2,2,LINE)
+		if i >= 2: canvas.rotate_90(CLOCKWISE)
+		var heights := [46,58,48,36,30] if not fried else [58,60,50,40,30]
+		canvas.resize(canvas.get_width(),heights[i],Image.INTERPOLATE_NEAREST)
+		var foot := [88,68,66,82,88] if not fried else [82,64,60,80,88]
+		var at := Vector2i(i*112+[15,19,19,24,26][i],foot[i]-canvas.get_height())
+		sheet.blit_rect(canvas,Rect2i(Vector2i.ZERO,canvas.get_size()),at)
+		canvas = sheet
+		if fried and i<3:
+			for side in [-1,1]:
+				for k in 5:
+					b(i*112+44+side*(32+4*(k%2)),13+8*k,5,9,"72f0e1")
+		elif not fried and i==0:
+			for side in [-1,1]:
+				b(i*112+38+side*30,79,8,4,CREAM)
+	cache[key] = ImageTexture.create_from_image(sheet)
+	return cache[key]
+
 func pose(state:String,index:int) -> Texture2D:
 	var key := state+str(index)
 	if not cache.has(key):
