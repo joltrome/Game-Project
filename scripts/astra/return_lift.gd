@@ -1,6 +1,6 @@
 extends Node2D
 ## One return trip per restock. A jump held through the throat catches air;
-## a tap never changes the belt arc. No steering assistance or airborne input.
+## a tap never changes the belt arc. Only the review scene opts into assistance.
 const Lip := preload("res://scripts/astra/press.gd")
 const PORTS := [584,400,532,448]
 const THROAT := 474.0
@@ -32,11 +32,30 @@ var reached := false
 var in_flight := false
 var open_duration := 0.0
 
+# Review-only: accept torso overlap instead of just the centre point.
+const Vent := preload("res://scripts/astra/vent.gd")
+const HALF_BODY := 16.0
+const GUIDE_TIME := 0.18
+const GUIDE_SPEED := 110.0
+const ASCENT_BRAKE := 2100.0
+var cooling := false
+var assisted := false
+var rising := false
+var guiding := false
+var retract_end := 0.0
+var grille: Node2D
+
 func bind(shell: MotionExperimentShell) -> void:
 	board = shell.conveyor
 	rack = shell.background_drop_director
 	director = board.get_node("CollectibleDirector")
 	previous_y = board.player.position.y
+	if cooling:
+		grille = Vent.new()
+		add_child(grille)
+	if assisted:
+		# Run just before the controller so a reversal affects this very step.
+		get_tree().physics_frame.connect(_guide_ascent)
 	# In front of the rack, behind warnings, pickups and moving hazards.
 	z_index = 1
 	tray = StaticBody2D.new()
@@ -53,6 +72,27 @@ func bind(shell: MotionExperimentShell) -> void:
 	rack.visual_cycle_reset.connect(func(_id,_time): next_open = board.survival_time+0.28)
 	board.player.landed.connect(_landed)
 
+func _guide_ascent() -> void:
+	if not rising or not can_process() or not is_inside_tree(): return
+	var p := board.player
+	if not active or board.gameplay_is_stopped() or p.velocity.y >= 0 or p.is_on_floor():
+		rising = false
+		return
+	var axis := Input.get_axis("move_left", "move_right")
+	if not is_zero_approx(axis):
+		guiding = false
+		if p.velocity.x * axis < 0: p.velocity.x = 0
+		# Leave acceleration and speed to the normal air controller.
+	elif guiding:
+		var age := RIDE - (deadline - board.survival_time)
+		if age >= GUIDE_TIME or not Input.is_action_pressed("jump"):
+			guiding = false
+			p.velocity.x = 0
+		else:
+			p.velocity.x = clampf((port-p.position.x)*5.0, -GUIDE_SPEED, GUIDE_SPEED)
+	else:
+		p.velocity.x = move_toward(p.velocity.x, 0, ASCENT_BRAKE * get_physics_process_delta_time())
+
 func _landed() -> void:
 	if board.player.position.y > THROAT: in_flight = false
 	if active and not reached and absf(board.player.position.y+24-DECK)<1:
@@ -60,6 +100,7 @@ func _landed() -> void:
 		boardings += 1
 
 func _stop() -> void:
+	rising = false
 	set_physics_process(false)
 	tray.set_deferred("collision_layer",0)
 	for coin in sockets:
@@ -101,12 +142,14 @@ func _physics_process(_delta: float) -> void:
 		and not rack.reservation_pending and rack.next_reservation_time-now>3.25):
 		_open(now,cycle)
 	if (armed or active) and now>=deadline:
+		if cooling and active: retract_end = now + 0.15
 		tray.collision_layer = 0
 		armed = false
 		active = false
 		queue_redraw()
 	if armed and previous_y>THROAT and p.position.y<=THROAT and p.velocity.y<0 and (
-		absf(p.position.x-port)<=HALF_WIDTH and Input.is_action_pressed("jump")):
+		absf(p.position.x-port) <= (Vent.HALF_GRILLE + HALF_BODY if assisted else HALF_WIDTH)
+		and Input.is_action_pressed("jump")):
 		p.velocity.y = BOOST
 		armed = false
 		active = true
@@ -114,10 +157,17 @@ func _physics_process(_delta: float) -> void:
 		in_flight = true
 		tray.collision_layer = 1
 		deadline = now+RIDE
+		if assisted:
+			rising = true
+			guiding = is_zero_approx(Input.get_axis("move_left", "move_right"))
+			_guide_ascent()
 		for coin in sockets:
 			if is_instance_valid(coin) and not coin.is_resolved():
 				coin.time_remaining = RIDE
 	if armed or active: queue_redraw()
+	if cooling and (armed or active or retract_end > 0):
+		grille.queue_redraw()
+		if now >= retract_end: retract_end = 0
 	previous_y = p.position.y
 
 func _box(x:int,y:int,w:int,h:int,color:Color) -> void:
@@ -150,6 +200,7 @@ func _draw() -> void:
 		for d in [-1,1]:
 			_box(spot.x-12,spot.y+20*d-1,24,3,JADE)
 			_box(spot.x+20*d-1,spot.y-10,3,20,JADE)
+	if cooling: return
 	# One-way service tray: dashed guide before launch, bright steel when solid.
 	_box(x-3,DECK-2,SPAN+6,22,Lip.INK)
 	_box(x,DECK,SPAN,16,TEAL)

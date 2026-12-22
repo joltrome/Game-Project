@@ -22,6 +22,8 @@ const PLAYTEST_OVERLOAD_BEST := "user://vm090_overload_best.cfg"
 
 @export var astra_enabled := false
 @export var return_enabled := false
+@export var air_review := false
+var assisted_lift := false
 
 @export var score_storage_path: String = "user://standard_best.cfg"
 @export var audio_settings_path: String = "user://standard_audio.cfg"
@@ -190,6 +192,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if air_review and state == State.MODE_SELECT and event is InputEventKey \
+			and event.pressed and not event.echo and event.keycode in [KEY_A, KEY_B]:
+		_select_air(event.keycode == KEY_B)
+		get_viewport().set_input_as_handled()
+		return
 	if game_feel_review_enabled and state == State.MODE_SELECT and event is InputEventKey \
 			and event.pressed and not event.echo and (event.keycode in [KEY_F6, KEY_F7]
 			or (arcade_difficulty_review_enabled and event.keycode == KEY_F8)):
@@ -396,6 +403,8 @@ func start_game() -> void:
 		if return_enabled:
 			var lift := preload("res://scripts/astra/return_lift.gd").new()
 			lift.name = "Return"
+			lift.cooling = air_review
+			lift.assisted = air_review and assisted_lift
 			game.conveyor.add_child(lift)
 			lift.bind(game)
 	_apply_hud_style()
@@ -417,7 +426,7 @@ func start_game() -> void:
 			debug_intensity_checkpoint_seconds,
 			debug_intensity_saturated_fixture
 		)
-	if _debug_records_disabled() and not game_feel_review_enabled:
+	if _debug_records_disabled() and not game_feel_review_enabled and not air_review:
 		var review_context := "STANDARD"
 		if current_mode == RunMode.OVERLOAD:
 			review_context = "%s %d SEC" % [
@@ -498,7 +507,19 @@ func show_mode_select() -> void:
 		"back", "back", Rect2(64,478,144,64), Vector2(64,478), _confirmed(show_menu)
 	)
 	_c2.wire_focus()
-	_create_mode_record_display()
+	if air_review:
+		var switch := preload("res://scripts/astra/air_switch.gd")
+		for i in 2:
+			var key := switch.new()
+			key.name = "AirB" if i else "AirA"
+			key.position = Vector2(654 + i*218, 61)
+			key.caption = "B: ASSIST" if i else "A: ORIGINAL"
+			key.pressed.connect(_select_air.bind(i == 1))
+			_c2.add_child(key)
+		_select_air(assisted_lift)
+		_add_centered_label(_c2, "REVIEW ONLY   NO RECORDS", 598, 562, "small", 2, INK)
+	else:
+		_create_mode_record_display()
 	if external_playtest_candidate_enabled:
 		var controls := "MOVE: A/D OR ARROWS   JUMP: SPACE"
 		if touch.touch_available:
@@ -506,7 +527,7 @@ func show_mode_select() -> void:
 		_add_centered_label(_c2, controls, 576.0, 279.0, "small", 3, CREAM)
 		_add_centered_label(_c2, "BELT PULLS LEFT   AVOID OUT   GRAB REFUND COINS", 576.0, 309.0, "small", 3, CREAM)
 		if return_enabled:
-			_add_centered_label(_c2, "HOLD JUMP IN GREEN JET   STEER TO TRAY", 576.0, 336.0, "small", 3, GOLD)
+			_add_centered_label(_c2, "HOLD JUMP AT FAN   STEER TO TRAY" if air_review else "HOLD JUMP IN GREEN JET   STEER TO TRAY", 576.0, 336.0, "small", 3, GOLD)
 	if game_feel_review_enabled:
 		_review_condition_label = _add_centered_label(_c2, "", 576.0, 306.0, "small", 2, CREAM)
 		if arcade_difficulty_review_enabled:
@@ -514,6 +535,12 @@ func show_mode_select() -> void:
 		_refresh_review_condition_label()
 	standard.grab_focus()
 	_layout()
+
+
+func _select_air(enabled: bool) -> void:
+	assisted_lift = enabled
+	_c2.get_node("AirA").selected = not enabled
+	_c2.get_node("AirB").selected = enabled
 
 
 func _refresh_review_condition_label() -> void:
@@ -761,7 +788,8 @@ func movement_mode_name() -> String:
 
 func _debug_records_disabled() -> bool:
 	return (
-		game_feel_review_enabled
+		air_review
+		or game_feel_review_enabled
 		or debug_intensity_review_enabled
 		or debug_movement_review_enabled
 		or experimental_additional_air_jumps > 0

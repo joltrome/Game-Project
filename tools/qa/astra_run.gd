@@ -25,6 +25,10 @@ func _begin() -> void:
 	run.auto_focus_pause_enabled = false
 	if "after" in args:
 		run.set("astra_enabled", true)
+	if "air" in args:
+		run.air_review = true
+		run.assisted_lift = "assisted" in args
+		run.return_enabled = true
 	if "stage2" in args:
 		run.set("return_enabled",true)
 	var prefix := "/tmp/astra-%d-" % OS.get_process_id()

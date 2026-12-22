@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/experiments/astra_return.tscn" id="1"]
+
+[node name="AstraAirReview" instance=ExtResource("1")]
+air_review = true
+score_storage_path = "user://air_review_standard.cfg"
+overload_storage_path = "user://air_review_overload.cfg"
+audio_settings_path = "user://air_review_audio.cfg"

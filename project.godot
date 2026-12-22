@@ -17,6 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Vending Machine Survival"
 run/main_scene="res://scenes/presentation/standard_session.tscn"
 run/main_scene.astra_remaster="res://scenes/experiments/astra_remaster.tscn"
+run/main_scene.astra_air="res://scenes/experiments/astra_air_review.tscn"
 run/main_scene.astra_return="res://scenes/experiments/astra_return.tscn"
 run/main_scene.playtest_ab="res://scenes/playtest/playtest_flow.tscn"
 run/main_scene.playtest_ba="res://scenes/playtest/playtest_flow.tscn"

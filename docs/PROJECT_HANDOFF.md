@@ -3,26 +3,26 @@
 This is the durable cross-session source of truth. Replace stale current-state
 facts after an accepted milestone; do not append duplicate state snapshots.
 
-## Isolated Stage 2 review — 2026-12-22
+## Isolated Stage 2.1 founder review — 2026-12-22
 
-The founder found Stage 1 slightly more professional and intense and wanted
-to play longer, but reported no gains in control satisfaction or hazard clarity.
-Its impact pose reverted to old art. The technician rarely left the belt.
-These are one founder's observations, not external acceptance.
+Stage 1 encouraged another run but did not resolve hazard clarity, low vertical
+use or the old impact art. [Stage 2](astra-return.md) remastered the KO and
+tested a temporary return route above live hazards. The founder liked the
+direction but frequently drifted out of the lift. Original Stage 2 is now
+pushed and fetched back at d706b83 on experiment/astra-stage-2.
 
-On `experiment/astra-stage-2` only, test [Return Lift](astra-return.md)
-from Stage 1 at `42eca72`. Use F6 on `scenes/experiments/astra_return.tscn`
-or Web Astra Return (`builds/return/index.html`). Separate saves. Hold Jump
-as you rise through green jaws, steer onto the tray and jump again from
-solid footing. Tap for a normal jump. The tray retracts; watch the live rail.
-The experiment also replaces the old impact strip with the current technician.
+On experiment/astra-stage-2-1 only, compare A (original mechanics) and B
+(body-overlap entry, brief stabilization and responsive ascent reversal).
+Both use the same refrigeration fan, tray, three Refunds, hazards, timing
+and disabled records. F6 scenes/experiments/astra_air_review.tscn or use
+Web Astra Air Review, builds/air/index.html. Choose A/B on Select Mode.
+[Parameters, evidence, clips and risks](astra-air-review.md).
 
-Hypothesis: a temporary alternative to the belt can turn a sweep into a
-return-timing decision. The control traces matched when the lift was ignored;
-the climbing policy reached the upper rack and died earlier. This is not a
-balance finding. Next: compare belt-only and route-pursuit runs with the
-founder, then return to Startup Lab. No merge, release or adoption authorized.
-The production rules below describe VM-0.9.0, not this isolated test.
+Hypothesis: easier intentional entry leaves landing and re-entry up to you.
+The opening-speed matrix caught 32/60 in A vs 44/60 in B. Neither this nor
+the scripted climbs establishes fairness or preference. Next: founder A/B
+on keyboard and phone, then Startup Lab review. No production adoption,
+merge or distribution authorized. Production rules below refer to VM-0.9.0.
 
 ## Preserved Stage 1 control — 2026-12-18
 
